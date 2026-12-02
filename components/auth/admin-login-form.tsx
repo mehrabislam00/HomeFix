@@ -88,19 +88,24 @@ export function AdminLoginForm({
     if (next.email || next.password) return
 
     setPending(true)
-    let result: AuthResult
+    let navigating = false
     try {
-      result = onSubmit ? await onSubmit(values) : await signInAsAdmin(values)
-    } catch (error) {
-      result = {
-        ok: false,
-        error: error instanceof Error ? error.message : "Unable to sign in.",
+      const result = onSubmit
+        ? await onSubmit(values)
+        : await signInAsAdmin(values)
+      if (result.ok) {
+        router.push(redirectTo)
+        navigating = true
+      } else {
+        setFormError(result.error)
       }
+    } catch (error) {
+      setFormError(
+        error instanceof Error ? error.message : "Unable to sign in."
+      )
     } finally {
-      setPending(false)
+      if (!navigating) setPending(false)
     }
-    if (result.ok) router.push(redirectTo)
-    else setFormError(result.error)
   }
 
   return (
@@ -138,7 +143,10 @@ export function AdminLoginForm({
         placeholder="Enter your password"
         error={errors.password}
       />
-      <AuthSubmit pending={pending}>
+      <AuthSubmit
+        pending={pending}
+        pendingLabel={<LocalizedText messageKey="auth.verifyingAccess" />}
+      >
         <LocalizedText text={"Sign in to console"} />
       </AuthSubmit>
       <p className="flex items-start justify-center gap-2 rounded-xl bg-pale-sage px-3.5 py-3 text-xs leading-relaxed text-ink-soft ring-1 ring-forest/5">

@@ -220,6 +220,7 @@ server-side environment settings for production.
 | Variable | Required | Description |
 | --- | :---: | --- |
 | `BETTER_AUTH_URL` | ✅ | Canonical URL of the HomeFix application |
+| `BETTER_AUTH_SECRET` | ✅ | Random secret of at least 32 characters; must match the backend value |
 | `NEXT_PUBLIC_API_BASE_URL` | ✅ | Base URL of the HomeFix backend API; consumed only by server code |
 | `MONGODB_URI` | ✅ | MongoDB connection URI |
 | `MONGODB_USERNAME` | ✅ | MongoDB username |
@@ -261,9 +262,12 @@ The live frontend is hosted on **Vercel**. To deploy:
 2. Set the required production environment variables in the Vercel project.
 3. Use the deployed frontend URL for `BETTER_AUTH_URL`.
 4. Set `NEXT_PUBLIC_API_BASE_URL` to the HTTPS backend URL.
-5. Configure Google OAuth and Stripe for the production URLs.
-6. Confirm the backend's database access and matching API-signing secret.
-7. Deploy and verify authentication, API access, and payment flows.
+5. Set the same `BETTER_AUTH_SECRET` in the frontend and backend projects.
+6. In Google Cloud, authorize the frontend origin and the redirect URI
+   `${BETTER_AUTH_URL}/api/auth/callback/google`.
+7. Configure Stripe for the production URLs and confirm the backend's database
+   access and matching API-signing secret.
+8. Deploy and verify authentication, API access, and payment flows.
 
 For another Node.js host, use:
 

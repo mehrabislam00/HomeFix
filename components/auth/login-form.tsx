@@ -54,6 +54,7 @@ export function LoginForm({
 
     setPending(true)
     let result: AuthResult
+    let navigating = false
 
     try {
       if (onSubmit) {
@@ -70,17 +71,19 @@ export function LoginForm({
           ? { ok: false, error: error.message || t("auth.signInFailed") }
           : { ok: true }
       }
-    } catch (error) {
-      result = {
-        ok: false,
-        error: error instanceof Error ? error.message : t("auth.signInFailed"),
+      if (result.ok) {
+        router.replace(redirectTo)
+        navigating = true
+      } else {
+        setFormError(result.error)
       }
+    } catch (error) {
+      setFormError(
+        error instanceof Error ? error.message : t("auth.signInFailed")
+      )
     } finally {
-      setPending(false)
+      if (!navigating) setPending(false)
     }
-
-    if (result.ok) router.replace(redirectTo)
-    else setFormError(result.error)
   }
 
   return (
@@ -120,7 +123,9 @@ export function LoginForm({
             {t("auth.rememberMe")}
           </Label>
         </div>
-        <AuthSubmit pending={pending}>{t("nav.signIn")}</AuthSubmit>
+        <AuthSubmit pending={pending} pendingLabel={t("auth.signingIn")}>
+          {t("nav.signIn")}
+        </AuthSubmit>
       </form>
     </div>
   )

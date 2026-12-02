@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { getOAuthState } from "better-auth/api";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { after } from "next/server";
 import {
   assertProductionHttpsUrl,
   backendApiBaseUrl,
@@ -108,28 +109,30 @@ export const auth = betterAuth({
             );
             return;
           }
-          try {
-            const response = await fetch(
-              `${backendApiBaseUrl()}/notifications/user-registered`,
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "x-homefix-notification-secret": secret,
-                },
-                body: JSON.stringify({ userId: user.id }),
-                cache: "no-store",
-                signal: AbortSignal.timeout(4_000),
-              }
-            );
-            if (!response.ok) {
-              console.error(
-                `Registration notification request failed with HTTP ${response.status}.`
+          after(async () => {
+            try {
+              const response = await fetch(
+                `${backendApiBaseUrl()}/notifications/user-registered`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "x-homefix-notification-secret": secret,
+                  },
+                  body: JSON.stringify({ userId: user.id }),
+                  cache: "no-store",
+                  signal: AbortSignal.timeout(4_000),
+                }
               );
+              if (!response.ok) {
+                console.error(
+                  `Registration notification request failed with HTTP ${response.status}.`
+                );
+              }
+            } catch (error) {
+              console.error("Unable to send the registration notification.", error);
             }
-          } catch (error) {
-            console.error("Unable to send the registration notification.", error);
-          }
+          });
         },
       },
       update: {

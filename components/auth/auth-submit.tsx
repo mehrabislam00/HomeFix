@@ -8,16 +8,19 @@ import { LocalizedText } from "@/components/i18n/localized-text"
 export function AuthSubmit({
   pending,
   disabled = false,
+  pendingLabel,
   children,
 }: {
   pending: boolean
   disabled?: boolean
+  pendingLabel?: React.ReactNode
   children: React.ReactNode
 }) {
   return (
     <Button
       type="submit"
       disabled={pending || disabled}
+      aria-busy={pending}
       className={cn(
         btn.lg,
         btn.primary,
@@ -25,7 +28,9 @@ export function AuthSubmit({
       )}
     >
       {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
-      {children}
+      <span aria-live="polite">
+        {pending ? (pendingLabel ?? children) : children}
+      </span>
     </Button>
   )
 }

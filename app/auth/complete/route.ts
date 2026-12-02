@@ -11,11 +11,26 @@ import {
 export async function GET(request: NextRequest) {
   const returnTo = safeReturnTo(request.nextUrl.searchParams.get("next"))
   try {
-    const session = await auth.api.getSession({
-      headers: request.headers,
-      query: { disableCookieCache: true },
-    })
+    const [sessionResult, tokenResult] = await Promise.allSettled([
+      auth.api.getSession({
+        headers: request.headers,
+        query: { disableCookieCache: true },
+      }),
+      exchangeAndStoreAccessToken(),
+    ])
 
+    if (tokenResult.status === "rejected") {
+      console.error(
+        "Unable to exchange the Better Auth session for JWT.",
+        tokenResult.reason
+      )
+    }
+
+    if (sessionResult.status === "rejected") {
+      throw sessionResult.reason
+    }
+
+    const session = sessionResult.value
     const role = session?.user.role
     const destination = destinationForRole(role, returnTo)
     if (!destination) {
@@ -28,12 +43,6 @@ export async function GET(request: NextRequest) {
       const response = NextResponse.redirect(loginUrl)
       response.cookies.delete("homefix-registration-role")
       return response
-    }
-
-    try {
-      await exchangeAndStoreAccessToken()
-    } catch (error) {
-      console.error("Unable to exchange the Better Auth session for JWT.", error)
     }
 
     const response = NextResponse.redirect(new URL(destination, request.url))

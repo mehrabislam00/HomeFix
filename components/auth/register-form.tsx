@@ -65,6 +65,7 @@ export function RegisterForm({
     if (Object.values(next).some(Boolean)) return
 
     setPending(true)
+    let navigating = false
     try {
       let result: AuthResult
       if (onSubmit) {
@@ -87,6 +88,7 @@ export function RegisterForm({
         document.cookie =
           "homefix-registration-role=; Path=/; Max-Age=0; SameSite=Lax"
         router.replace(redirectTo)
+        navigating = true
       } else {
         setFormError(result.error)
       }
@@ -95,7 +97,7 @@ export function RegisterForm({
         error instanceof Error ? error.message : t("auth.createAccountFailed")
       )
     } finally {
-      setPending(false)
+      if (!navigating) setPending(false)
     }
   }
 
@@ -153,7 +155,10 @@ export function RegisterForm({
             error={errors.confirm}
           />
         </div>
-        <AuthSubmit pending={pending}>
+        <AuthSubmit
+          pending={pending}
+          pendingLabel={t("auth.creatingAccount")}
+        >
           {t("auth.createAccountButton")}
         </AuthSubmit>
       </form>

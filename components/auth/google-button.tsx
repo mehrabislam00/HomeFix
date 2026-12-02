@@ -60,6 +60,7 @@ export function GoogleAuth({
   async function handleClick() {
     setError("")
     setPending(true)
+    let redirecting = false
 
     try {
       if (onGoogleSignIn) {
@@ -68,6 +69,7 @@ export function GoogleAuth({
           document.cookie =
             "homefix-registration-role=; Path=/; Max-Age=0; SameSite=Lax"
           router.replace(redirectTo)
+          redirecting = true
         } else {
           setError(result.error)
         }
@@ -85,6 +87,7 @@ export function GoogleAuth({
         setError(error.message || "Unable to continue with Google.")
       } else if (data?.url) {
         window.location.assign(data.url)
+        redirecting = true
       } else {
         setError("Google sign-in did not return an authorization URL.")
       }
@@ -95,7 +98,7 @@ export function GoogleAuth({
           : "Unable to continue with Google."
       )
     } finally {
-      setPending(false)
+      if (!redirecting) setPending(false)
     }
   }
 
@@ -106,6 +109,7 @@ export function GoogleAuth({
         type="button"
         onClick={handleClick}
         disabled={pending}
+        aria-busy={pending}
         className={cn(
           btn.lg,
           btn.outline,
@@ -117,7 +121,9 @@ export function GoogleAuth({
         ) : (
           <GoogleIcon className="size-5" />
         )}
-        {t("auth.continueGoogle")}
+        <span aria-live="polite">
+          {pending ? t("auth.connectingGoogle") : t("auth.continueGoogle")}
+        </span>
       </Button>
       {note && (
         <p className="-mt-1 text-center text-xs text-ink-soft">{note}</p>
