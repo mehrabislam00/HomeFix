@@ -5,6 +5,7 @@ import { headers } from "next/headers"
 import { cache } from "react"
 
 import { auth } from "@/lib/auth"
+import { getServerAuthSession } from "@/lib/server-auth-session"
 import { authenticatedBackendFetch } from "@/lib/server-jwt"
 import {
   type AdminBooking,
@@ -334,12 +335,9 @@ async function mutateAdmin(
 
 /** Every admin action re-checks the session: server actions are public endpoints. */
 export const getAdminSession = cache(async () => {
-  let session: Awaited<ReturnType<typeof auth.api.getSession>>
+  let session: Awaited<ReturnType<typeof getServerAuthSession>>
   try {
-    session = await auth.api.getSession({
-      headers: await headers(),
-      query: { disableCookieCache: true },
-    })
+    session = await getServerAuthSession()
   } catch (error) {
     console.error("Unable to verify the admin session.", error)
     return {

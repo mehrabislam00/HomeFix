@@ -1,10 +1,10 @@
 import { revalidatePath, unstable_cache, updateTag } from "next/cache"
 import { headers } from "next/headers"
-import { cache } from "react"
 
 import { auth } from "@/lib/auth"
 import { profileCacheTag } from "@/lib/cache-tags"
 import { backendApiBaseUrl } from "@/lib/server-api-config"
+import { getServerAuthSession } from "@/lib/server-auth-session"
 import { exchangeAccessTokenForRequest, getAccessToken } from "@/lib/server-jwt"
 import {
   deleteProfileAvatar,
@@ -44,13 +44,6 @@ type ApiUser = {
 class ProfileVerificationError extends Error {}
 class ProfileAccessTokenExpiredError extends Error {}
 
-const getAuthSession = cache(async () =>
-  auth.api.getSession({
-    headers: await headers(),
-    query: { disableCookieCache: true },
-  })
-)
-
 function isRecord(value: unknown): value is ApiUser {
   return typeof value === "object" && value !== null
 }
@@ -80,9 +73,9 @@ function asDate(value: unknown): string {
 }
 
 export async function getProfileSession(role: ProfileRole) {
-  let session: Awaited<ReturnType<typeof auth.api.getSession>>
+  let session: Awaited<ReturnType<typeof getServerAuthSession>>
   try {
-    session = await getAuthSession()
+    session = await getServerAuthSession()
   } catch (error) {
     console.error("Unable to verify the profile session.", error)
     return {
