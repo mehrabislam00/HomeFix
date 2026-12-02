@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
 import { format, parseISO } from "date-fns"
 import { Mail, ShieldCheck } from "lucide-react"
 
@@ -9,10 +10,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 export function ProfileCard({ customer }: { customer: Customer }) {
   const memberSince = customer.memberSince
     ? format(parseISO(customer.memberSince), "MMM d, yyyy")
-    : "Not available"
+    : null
   const updatedAt = customer.profileUpdatedAt
     ? format(parseISO(customer.profileUpdatedAt), "MMM d, yyyy")
-    : "Not available"
+    : null
 
   return (
     <BlurFade fade={false} delay={0.05} y={16}>
@@ -46,7 +47,11 @@ export function ProfileCard({ customer }: { customer: Customer }) {
             className="h-6 gap-1.5 rounded-full border-transparent bg-pale-sage px-2.5 text-xs font-semibold text-forest"
           >
             <span aria-hidden className="size-1.5 rounded-full bg-current" />
-            {customer.role.charAt(0).toUpperCase() + customer.role.slice(1)}
+            <LocalizedText
+              text={
+                customer.role.charAt(0).toUpperCase() + customer.role.slice(1)
+              }
+            />
           </Badge>
           <Badge
             variant="outline"
@@ -57,27 +62,41 @@ export function ProfileCard({ customer }: { customer: Customer }) {
             }`}
           >
             <span aria-hidden className="size-1.5 rounded-full bg-current" />
-            {customer.emailVerified ? "Email verified" : "Email pending"}
+            <LocalizedText
+              text={customer.emailVerified ? "Email verified" : "Email pending"}
+            />
           </Badge>
         </div>
 
         <p className="mt-5 text-sm leading-relaxed text-ink-soft">
-          {customer.bio || "No bio provided."}
+          {customer.bio || <LocalizedText text="No bio provided." />}
         </p>
 
         <dl className="mt-6 flex flex-col gap-3 border-t border-forest/10 pt-5 text-sm">
           <div className="flex items-center justify-between gap-3">
-            <dt className="text-ink-soft">Member since</dt>
-            <dd className="font-semibold text-forest">{memberSince}</dd>
+            <dt className="text-ink-soft">
+              <LocalizedText text={"Member since"} />
+            </dt>
+            <dd className="font-semibold text-forest">
+              {memberSince ?? <LocalizedText text="Not available" />}
+            </dd>
           </div>
           <div className="flex items-center justify-between gap-3">
-            <dt className="text-ink-soft">Profile updated</dt>
-            <dd className="font-semibold text-forest">{updatedAt}</dd>
+            <dt className="text-ink-soft">
+              <LocalizedText text={"Profile updated"} />
+            </dt>
+            <dd className="font-semibold text-forest">
+              {updatedAt ?? <LocalizedText text="Not available" />}
+            </dd>
           </div>
         </dl>
         <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-ink-soft">
           <ShieldCheck aria-hidden className="size-3.5 text-sage-deep" />
-          Email and role are managed by HomeFix.
+          <LocalizedText
+            text={
+              "\r\n          Email and role are managed by HomeFix.\r\n        "
+            }
+          />
         </p>
       </section>
     </BlurFade>

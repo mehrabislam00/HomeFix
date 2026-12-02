@@ -1,6 +1,7 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 import type { Metadata } from "next"
 import Link from "next/link"
-import { format } from "date-fns"
 import {
   CalendarCheck,
   CircleCheck,
@@ -24,20 +25,20 @@ import { Button } from "@/components/ui/button"
 import { getTechnicianProfile } from "@/lib/Action/technician-actions"
 import { firstName } from "@/lib/dashboard-data"
 import { btn } from "@/lib/button-styles"
-import {
-  completionRate,
-  summarizeEarnings,
-} from "@/lib/technician-data"
+import { completionRate, summarizeEarnings } from "@/lib/technician-data"
 import { getTechnicianServices } from "@/lib/Action/service-actions"
 import { getTechnicianBookings } from "@/lib/Action/booking-actions"
 import { getTechnicianPayments } from "@/lib/Action/payment-actions"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import { JobSection } from "@/components/Technician/job-section"
 import { EarningsSummaryCard } from "@/components/Technician/earnings-summary"
 import { CompletionRate } from "@/components/Technician/completion-rate"
 import type { JobRequest, TechnicianService } from "@/lib/technician-data"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "Overview — HomeFix Technician" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "Overview — HomeFix Technician" })
+}
 
 const quickActions: QuickAction[] = [
   {
@@ -121,8 +122,7 @@ const Overview = async () => {
     amount: payment.amount,
     paidAt: payment.paidAt,
   }))
-  const name =
-    profile?.ok ? firstName(profile.customer.name) : "there"
+  const name = profile?.ok ? firstName(profile.customer.name) : "there"
 
   const count = (status: string) =>
     jobs.filter((j) => j.status === status).length
@@ -144,7 +144,7 @@ const Overview = async () => {
     <div className="flex flex-col gap-6">
       <WelcomeBanner
         firstName={name}
-        dateLabel={format(new Date(), "EEEE, MMMM d")}
+        date={new Date()}
         subtitle={
           pending
             ? `You have ${pending} new ${pending === 1 ? "request" : "requests"} waiting for a reply.`
@@ -160,7 +160,9 @@ const Overview = async () => {
           >
             <Link href="/technician-dashboard/add-service">
               <CirclePlus aria-hidden className="size-4" />
-              Add service
+              <LocalizedText
+                text={"\n              Add service\n            "}
+              />
             </Link>
           </Button>
         }
@@ -204,7 +206,7 @@ const Overview = async () => {
         />
         <StatCard
           label="Customer payments to HomeFix"
-          value={formatBDT(summary.customerPaymentsToHomeFix)}
+          value={<LocalizedBDT amount={summary.customerPaymentsToHomeFix} />}
           hint={`${summary.paidBookings} verified ${summary.paidBookings === 1 ? "payment" : "payments"}`}
           icon={Wallet}
           tone="green"

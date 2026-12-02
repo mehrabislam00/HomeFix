@@ -1,4 +1,6 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 
 import { useState } from "react"
 import { CreditCard } from "lucide-react"
@@ -15,7 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 
 const terminalStatuses = new Set(["rejected", "cancelled"])
 
@@ -65,46 +67,65 @@ export function PayNowButton({ booking }: { booking: Booking }) {
           className={cn(btn.md, btn.primary)}
         >
           <CreditCard aria-hidden className="size-4" />
-          Pay Now
+          <LocalizedText text={"\n          Pay Now\n        "} />
         </Button>
         <span
           id={`payment-help-${booking.id}`}
           aria-live="polite"
           className="max-w-52 text-xs text-ink-soft"
         >
-          {message ||
-            (canPay
-              ? ""
-              : terminalStatuses.has(booking.status)
-                ? "Unavailable for this booking"
-                : "Available after technician acceptance")}
+          {message ? (
+            <LocalizedText text={message} />
+          ) : canPay ? (
+            ""
+          ) : terminalStatuses.has(booking.status) ? (
+            <LocalizedText text="Unavailable for this booking" />
+          ) : (
+            <LocalizedText text="Available after technician acceptance" />
+          )}
         </span>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Review your payment</DialogTitle>
+            <DialogTitle>
+              <LocalizedText text={"Review your payment"} />
+            </DialogTitle>
             <DialogDescription>
-              Confirm the booking details before continuing to Stripe Checkout.
+              <LocalizedText
+                text={
+                  "\n              Confirm the booking details before continuing to Stripe Checkout.\n            "
+                }
+              />
             </DialogDescription>
           </DialogHeader>
           <dl className="space-y-3 rounded-xl bg-muted/50 p-4 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-muted-foreground">Service</dt>
+              <dt className="text-muted-foreground">
+                <LocalizedText text={"Service"} />
+              </dt>
               <dd className="text-right font-medium">{booking.serviceTitle}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted-foreground">Booking</dt>
+              <dt className="text-muted-foreground">
+                <LocalizedText text={"Booking"} />
+              </dt>
               <dd className="font-mono text-xs">{booking.id}</dd>
             </div>
             <div className="flex justify-between gap-4 border-t pt-3 font-semibold">
-              <dt>Total in BDT</dt>
-              <dd>{formatBDT(booking.finalAmount ?? booking.estimate)}</dd>
+              <dt>
+                <LocalizedText text={"Total in BDT"} />
+              </dt>
+              <dd>
+                <LocalizedBDT
+                  amount={booking.finalAmount ?? booking.estimate}
+                />
+              </dd>
             </div>
           </dl>
           {message && (
             <p role="alert" className="text-sm text-status-rejected-fg">
-              {message}
+              <LocalizedText text={message} />
             </p>
           )}
           <DialogFooter>
@@ -114,7 +135,7 @@ export function PayNowButton({ booking }: { booking: Booking }) {
               onClick={() => setOpen(false)}
               className={cn(btn.md, btn.secondary)}
             >
-              Cancel
+              <LocalizedText text={"\n              Cancel\n            "} />
             </Button>
             <Button
               type="button"
@@ -123,7 +144,9 @@ export function PayNowButton({ booking }: { booking: Booking }) {
               className={cn(btn.md, btn.primary)}
             >
               <CreditCard aria-hidden className="size-4" />
-              {pending ? "Please wait…" : "Continue to payment"}
+              <LocalizedText
+                text={pending ? "Please wait…" : "Continue to payment"}
+              />
             </Button>
           </DialogFooter>
         </DialogContent>

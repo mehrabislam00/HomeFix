@@ -7,8 +7,11 @@ import {
   getAdminBookings,
   updateAdminBooking,
 } from "@/lib/Action/admin-actions"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "All Bookings — HomeFix Admin" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "All Bookings — HomeFix Admin" })
+}
 
 const AllBookings = async () => {
   let bookings: Awaited<ReturnType<typeof getAdminBookings>>

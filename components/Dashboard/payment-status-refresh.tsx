@@ -1,4 +1,5 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
@@ -30,7 +31,7 @@ export function PaymentStatusRefresh() {
       className={cn(btn.md, btn.secondary)}
     >
       <RefreshCw aria-hidden className="size-4" />
-      Check payment status
+      <LocalizedText text={"\n      Check payment status\n    "} />
     </Button>
   )
 }

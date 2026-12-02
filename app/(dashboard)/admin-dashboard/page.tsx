@@ -1,6 +1,6 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
 import type { Metadata } from "next"
 import Link from "next/link"
-import { format } from "date-fns"
 import {
   CalendarCheck,
   ClipboardCheck,
@@ -30,8 +30,11 @@ import {
 import { btn } from "@/lib/button-styles"
 import { firstName } from "@/lib/dashboard-data"
 import { cn } from "@/lib/utils"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "Overview — HomeFix Admin" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "Overview — HomeFix Admin" })
+}
 
 const Overview = async () => {
   const [
@@ -75,7 +78,7 @@ const Overview = async () => {
     <div className="flex flex-col gap-6">
       <WelcomeBanner
         firstName={name}
-        dateLabel={format(new Date(), "EEEE, MMMM d")}
+        date={new Date()}
         subtitle="Here's what's happening across HomeFix today."
         action={
           pending ? (
@@ -87,8 +90,10 @@ const Overview = async () => {
               asChild
             >
               <Link href="/admin-dashboard/approvals">
-                <ClipboardCheck aria-hidden className="size-4" />
-                Review {pending} {pending === 1 ? "service" : "services"}
+                <ClipboardCheck aria-hidden className="size-4" />{" "}
+                <LocalizedText text={"\n                Review "} />
+                {pending}{" "}
+                <LocalizedText text={pending === 1 ? "service" : "services"} />
               </Link>
             </Button>
           ) : (
@@ -193,10 +198,16 @@ const Overview = async () => {
         )}
         <section className="glass-card rounded-[1.75rem] p-5 sm:p-7">
           <h2 className="font-[family-name:var(--font-manrope)] text-xl font-extrabold tracking-tight text-forest">
-            Most booked services
+            <LocalizedText
+              text={"\n            Most booked services\n          "}
+            />
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
-            Service demand based on completed booking records.
+            <LocalizedText
+              text={
+                "\n            Service demand based on completed booking records.\n          "
+              }
+            />
           </p>
           {reports?.mostBookedServices.length ? (
             <ol className="mt-5 flex flex-col gap-3">
@@ -210,18 +221,23 @@ const Overview = async () => {
                       {service.serviceTitle}
                     </span>
                     <span className="text-xs text-ink-soft">
-                      {service.category}
+                      <LocalizedText text={service.category} />
                     </span>
                   </span>
                   <span className="shrink-0 text-sm font-bold text-forest">
-                    {service.bookingCount} bookings
+                    {service.bookingCount}
+                    <LocalizedText text={" bookings\n                  "} />
                   </span>
                 </li>
               ))}
             </ol>
           ) : (
             <p className="mt-5 text-sm text-ink-soft">
-              No booking reports are available yet.
+              <LocalizedText
+                text={
+                  "\n              No booking reports are available yet.\n            "
+                }
+              />
             </p>
           )}
         </section>

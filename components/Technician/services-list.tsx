@@ -1,4 +1,6 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 
 import { useState, type FormEvent } from "react"
 import Image from "next/image"
@@ -25,8 +27,10 @@ import type {
   ServiceUpdateValues,
   TechnicianService,
 } from "@/lib/technician-data"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import { SegmentedFilter } from "../Dashboard/segmented-filter"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 
 const tabs = [
   { key: "all", label: "All" },
@@ -90,17 +94,22 @@ function ServiceCard({
       </div>
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <p className="text-xs font-semibold text-sage-deep">{category}</p>
+        <p className="text-xs font-semibold text-sage-deep">
+          <LocalizedText text={category} />
+        </p>
         <h3 className="mt-1 font-[family-name:var(--font-manrope)] text-lg leading-tight font-bold tracking-tight text-forest">
           {title}
         </h3>
         <p className="mt-1.5 text-sm text-ink-soft">
-          <strong className="font-semibold text-ink">{formatBDT(price)}</strong>{" "}
-          per visit · added {added}
+          <strong className="font-semibold text-ink">
+            <LocalizedBDT amount={price} />
+          </strong>{" "}
+          <LocalizedText text={"\n          per visit · added "} />
+          {added}
         </p>
 
         <label className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-white/80 bg-white/60 px-3.5 py-2.5 text-sm font-medium text-forest">
-          Available
+          <LocalizedText text={"\n          Available\n          "} />
           <Switch
             checked={available}
             disabled={!actions.onToggleAvailable || busy}
@@ -120,7 +129,7 @@ function ServiceCard({
             )}
           >
             <Pencil aria-hidden className="size-4" />
-            Edit
+            <LocalizedText text={"\n            Edit\n          "} />
           </Button>
           <Button
             type="button"
@@ -132,7 +141,7 @@ function ServiceCard({
             )}
           >
             <Trash2 aria-hidden className="size-4" />
-            Delete
+            <LocalizedText text={"\n            Delete\n          "} />
           </Button>
         </div>
       </div>
@@ -147,6 +156,7 @@ export function ServicesList({
   services: TechnicianService[]
   actions?: ServiceActions
 }) {
+  const { locale, t } = useLanguage()
   const router = useRouter()
   const [tab, setTab] = useState<string>("all")
   const [editing, setEditing] = useState<TechnicianService | null>(null)
@@ -230,7 +240,12 @@ export function ServicesList({
   }
 
   async function removeService(service: TechnicianService) {
-    if (!actions.onDelete || !window.confirm(`Delete "${service.title}"?`)) {
+    if (
+      !actions.onDelete ||
+      !window.confirm(
+        t("admin.confirmDeleteService").replace("{name}", service.title)
+      )
+    ) {
       return
     }
     await finishAction(
@@ -248,7 +263,7 @@ export function ServicesList({
           role="status"
           className="mb-4 rounded-2xl border border-status-success-fg/20 bg-status-success-bg p-4 text-sm font-medium text-status-success-fg"
         >
-          {success}
+          <LocalizedText text={success} />
         </p>
       )}
       <SegmentedFilter
@@ -263,7 +278,8 @@ export function ServicesList({
       />
 
       <p aria-live="polite" className="sr-only">
-        {visible.length} services
+        {visible.length}
+        <LocalizedText text={" services\n      "} />
       </p>
 
       {visible.length ? (
@@ -300,7 +316,9 @@ export function ServicesList({
           <EmptyState
             icon={Wrench}
             title={
-              tab === "all" ? "No services created yet" : `No ${tab} services`
+              tab === "all"
+                ? "No services created yet"
+                : translateText(locale, `No ${tab} services`)
             }
             description={
               tab === "all"
@@ -311,7 +329,11 @@ export function ServicesList({
               tab === "all" && (
                 <Button className={cn(btn.md, btn.primary)} asChild>
                   <Link href="/technician-dashboard/add-service">
-                    Add your first service
+                    <LocalizedText
+                      text={
+                        "\n                    Add your first service\n                  "
+                      }
+                    />
                   </Link>
                 </Button>
               )
@@ -341,12 +363,16 @@ export function ServicesList({
               id="edit-service-title"
               className="font-[family-name:var(--font-manrope)] text-2xl font-extrabold text-forest"
             >
-              Edit service
+              <LocalizedText
+                text={"\n              Edit service\n            "}
+              />
             </h2>
             <form onSubmit={saveEdit} className="mt-5 flex flex-col gap-4">
               <AuthError message={error} />
               <div>
-                <Label htmlFor="edit-service-name">Service name</Label>
+                <Label htmlFor="edit-service-name">
+                  <LocalizedText text={"Service name"} />
+                </Label>
                 <Input
                   id="edit-service-name"
                   name="title"
@@ -357,7 +383,9 @@ export function ServicesList({
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="edit-service-category">Category</Label>
+                  <Label htmlFor="edit-service-category">
+                    <LocalizedText text={"Category"} />
+                  </Label>
                   <NativeSelect
                     id="edit-service-category"
                     name="category"
@@ -376,13 +404,15 @@ export function ServicesList({
                         key={category.slug}
                         value={category.label}
                       >
-                        {category.label}
+                        <LocalizedText text={category.label} />
                       </NativeSelectOption>
                     ))}
                   </NativeSelect>
                 </div>
                 <div>
-                  <Label htmlFor="edit-service-price">Price (BDT)</Label>
+                  <Label htmlFor="edit-service-price">
+                    <LocalizedText text={"Price (BDT)"} />
+                  </Label>
                   <Input
                     id="edit-service-price"
                     name="price"
@@ -396,7 +426,9 @@ export function ServicesList({
                 </div>
               </div>
               <div>
-                <Label htmlFor="edit-service-description">Description</Label>
+                <Label htmlFor="edit-service-description">
+                  <LocalizedText text={"Description"} />
+                </Label>
                 <Textarea
                   id="edit-service-description"
                   name="description"
@@ -407,7 +439,9 @@ export function ServicesList({
                 />
               </div>
               <div>
-                <Label htmlFor="edit-service-availability">Availability</Label>
+                <Label htmlFor="edit-service-availability">
+                  <LocalizedText text={"Availability"} />
+                </Label>
                 <Input
                   id="edit-service-availability"
                   name="availability"
@@ -416,11 +450,15 @@ export function ServicesList({
                 />
               </div>
               <label className="flex items-center justify-between gap-4 rounded-2xl border border-white/80 bg-white/60 px-4 py-3 text-sm font-medium text-forest">
-                Accepting bookings
+                <LocalizedText
+                  text={
+                    "\n                Accepting bookings\n                "
+                  }
+                />
                 <Switch
                   checked={editAvailable}
                   onCheckedChange={setEditAvailable}
-                  aria-label="Accepting bookings"
+                  aria-label={translateText(locale, "Accepting bookings")}
                 />
               </label>
               <div className="flex justify-end gap-3">
@@ -433,14 +471,16 @@ export function ServicesList({
                   }}
                   className={cn(btn.md, btn.outline)}
                 >
-                  Cancel
+                  <LocalizedText
+                    text={"\n                  Cancel\n                "}
+                  />
                 </Button>
                 <Button
                   type="submit"
                   disabled={Boolean(busyId)}
                   className={cn(btn.md, btn.primary)}
                 >
-                  {busyId ? "Saving..." : "Save changes"}
+                  <LocalizedText text={busyId ? "Saving..." : "Save changes"} />
                 </Button>
               </div>
             </form>

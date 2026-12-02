@@ -1,4 +1,6 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 
 import { useState } from "react"
 import { format, parseISO } from "date-fns"
@@ -9,7 +11,7 @@ import {
   getTechnicianPayment,
 } from "@/lib/Action/payment-actions"
 import type { Payment } from "@/lib/dashboard-data"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import { btn } from "@/lib/button-styles"
 import { DetailRows, DetailSheet } from "@/components/Admin/detail-sheet"
 import { BlurFade } from "@/components/magic/blur-fade"
@@ -104,13 +106,16 @@ export function PaymentsList({
                         : `Technician: ${payment.technicianName}`}
                     </p>
                     <p className="mt-1 truncate font-mono text-xs text-ink-muted">
-                      Transaction: {payment.transactionId}
+                      <LocalizedText
+                        text={"\n                      Transaction: "}
+                      />
+                      {payment.transactionId}
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col items-end gap-1.5">
                       <strong className="font-[family-name:var(--font-manrope)] text-lg font-extrabold text-forest tabular-nums">
-                        {formatBDT(payment.amount)}
+                        <LocalizedBDT amount={payment.amount} />
                       </strong>
                       <span className="text-xs text-ink-soft">
                         {payment.currency}
@@ -126,7 +131,9 @@ export function PaymentsList({
                     aria-label={`View payment details for ${payment.serviceTitle}`}
                   >
                     <Eye aria-hidden className="size-4" />
-                    Details
+                    <LocalizedText
+                      text={"\n                    Details\n                  "}
+                    />
                   </button>
                 </li>
               ))}
@@ -147,7 +154,9 @@ export function PaymentsList({
         title="Payment details"
       >
         {loading && (
-          <p className="text-sm text-ink-soft">Loading payment details…</p>
+          <p className="text-sm text-ink-soft">
+            <LocalizedText text={"Loading payment details…"} />
+          </p>
         )}
         {error && (
           <p role="alert" className="text-sm text-status-rejected-fg">
@@ -164,7 +173,10 @@ export function PaymentsList({
                   value: selectedPayment.bookingId,
                 },
                 ...relatedPartyRows,
-                { label: "Amount", value: formatBDT(selectedPayment.amount) },
+                {
+                  label: "Amount",
+                  value: <LocalizedBDT amount={selectedPayment.amount} />,
+                },
                 { label: "Currency", value: selectedPayment.currency },
                 { label: "Status", value: "Paid" },
                 { label: "Payment method", value: selectedPayment.method },

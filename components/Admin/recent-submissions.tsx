@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { LocalizedText } from "@/components/i18n/localized-text"
 import { format, parseISO } from "date-fns"
 import { ClipboardCheck } from "lucide-react"
 
@@ -42,9 +43,11 @@ export function RecentSubmissions({ services }: { services: AdminService[] }) {
                   {service.title}
                 </p>
                 <p className="mt-0.5 truncate text-xs text-ink-soft">
-                  {service.submittedAt
-                    ? format(parseISO(service.submittedAt), "MMM d, yyyy")
-                    : "Date unavailable"}
+                  {service.submittedAt ? (
+                    format(parseISO(service.submittedAt), "MMM d, yyyy")
+                  ) : (
+                    <LocalizedText text="Date unavailable" />
+                  )}
                 </p>
               </div>
               <ServiceApprovalBadge

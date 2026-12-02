@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
 import Image from "next/image"
 import {
   CircleCheck,
@@ -62,7 +63,7 @@ export function ServiceOverview({
             variant="outline"
             className="h-7 rounded-full border-line-strong/60 bg-pale-sage px-3 text-xs leading-none font-semibold text-forest"
           >
-            {category}
+            <LocalizedText text={category} />
           </Badge>
           <span className="inline-flex items-center gap-1.5 text-sm leading-none text-ink-soft">
             {reviews > 0 ? (
@@ -74,10 +75,15 @@ export function ServiceOverview({
                 <strong className="font-semibold text-ink">
                   {rating.toFixed(1)}
                 </strong>
-                <span>({reviews} reviews)</span>
+                <span>
+                  ({reviews}
+                  <LocalizedText text={" reviews)"} />
+                </span>
               </>
             ) : (
-              <span>No reviews yet</span>
+              <span>
+                <LocalizedText text={"No reviews yet"} />
+              </span>
             )}
           </span>
           <span
@@ -87,7 +93,9 @@ export function ServiceOverview({
               aria-hidden
               className={`size-2 rounded-full ${available ? "bg-status-success-fg" : "bg-status-cancelled-fg"}`}
             />
-            {available ? "Available" : "Not currently available"}
+            <LocalizedText
+              text={available ? "Available" : "Not currently available"}
+            />
           </span>
         </div>
 
@@ -113,8 +121,16 @@ export function ServiceOverview({
                   <Icon aria-hidden strokeWidth={1.75} className="size-5" />
                 </span>
                 <div className="min-w-0 leading-tight">
-                  <p className="text-xs text-ink-soft">{label}</p>
-                  <p className="mt-1 text-sm font-bold text-forest">{value}</p>
+                  <p className="text-xs text-ink-soft">
+                    <LocalizedText text={label} />
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-forest">
+                    {label === "Availability" ? (
+                      value
+                    ) : (
+                      <LocalizedText text={value} />
+                    )}
+                  </p>
                 </div>
               </div>
             </BlurFade>

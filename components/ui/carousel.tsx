@@ -1,4 +1,5 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 import * as React from "react"
 import { cn } from "cn"
@@ -197,7 +198,9 @@ function CarouselPrevious({
       {...props}
     >
       <ChevronLeftIcon />
-      <span className="sr-only">Previous slide</span>
+      <span className="sr-only">
+        <LocalizedText text={"Previous slide"} />
+      </span>
     </Button>
   )
 }
@@ -227,7 +230,9 @@ function CarouselNext({
       {...props}
     >
       <ChevronRightIcon />
-      <span className="sr-only">Next slide</span>
+      <span className="sr-only">
+        <LocalizedText text={"Next slide"} />
+      </span>
     </Button>
   )
 }

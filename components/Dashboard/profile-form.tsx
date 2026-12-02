@@ -1,4 +1,5 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
@@ -25,6 +26,8 @@ import type { ProfileResult, ProfileValues } from "@/lib/profile-types"
 import { cn } from "@/lib/utils"
 import { required } from "@/lib/validation"
 import { authClient } from "@/lib/auth-client"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024
 
@@ -41,6 +44,7 @@ export function ProfileForm({
     photo: File | null
   ) => Promise<ProfileResult>
 }) {
+  const { locale } = useLanguage()
   const router = useRouter()
   const { refetch: refreshSession } = authClient.useSession()
   const initial: ProfileValues = {
@@ -61,9 +65,10 @@ export function ProfileForm({
   const [success, setSuccess] = useState(false)
   const [pending, setPending] = useState(false)
 
-  const dirty = (Object.keys(values) as (keyof ProfileValues)[]).some(
-    (key) => values[key] !== saved[key]
-  ) || photo !== null
+  const dirty =
+    (Object.keys(values) as (keyof ProfileValues)[]).some(
+      (key) => values[key] !== saved[key]
+    ) || photo !== null
 
   useEffect(() => {
     if (!photoPreview?.startsWith("blob:")) return
@@ -160,12 +165,18 @@ export function ProfileForm({
         <div className="flex items-center justify-between gap-4">
           <div>
             <h2 className="font-[family-name:var(--font-manrope)] text-xl font-extrabold tracking-tight text-forest">
-              Personal details
+              <LocalizedText
+                text={"\n              Personal details\n            "}
+              />
             </h2>
             <p className="mt-1 text-sm text-ink-soft">
-              {editing
-                ? "Update the information on your profile."
-                : "Your profile information and account details."}
+              <LocalizedText
+                text={
+                  editing
+                    ? "Update the information on your profile."
+                    : "Your profile information and account details."
+                }
+              />
             </p>
           </div>
           {!editing && (
@@ -183,7 +194,9 @@ export function ProfileForm({
               )}
             >
               <Pencil aria-hidden className="size-4" />
-              Edit profile
+              <LocalizedText
+                text={"\n              Edit profile\n            "}
+              />
             </Button>
           )}
         </div>
@@ -197,56 +210,66 @@ export function ProfileForm({
 
           <div className="grid gap-5 sm:grid-cols-2">
             {allowPhoto && (
-        <div className="flex items-center gap-4 flex-wrap rounded-2xl border border-white/80 bg-white/55 p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.9)] sm:col-span-2 sm:flex-nowrap">
-              <Avatar size="lg" className="size-16 ring-2 ring-white">
-                {photoPreview && (
-                  <AvatarImage
-                    key={photoPreview}
-                    src={photoPreview}
-                    alt={`${customer.name} profile preview`}
-                  />
-                )}
-                <AvatarFallback className="bg-sage font-semibold text-white">
-                  {initialsOf(customer.name)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1">
-                <Label
-                  htmlFor="profile-photo"
-                  className="text-sm font-semibold text-forest"
-                >
-                  Profile photo
-                </Label>
-                <p className="mt-1 text-xs text-ink-soft">
-                  JPG or PNG, up to 5 MB.
-                </p>
-                {photo && (
-                  <p className="mt-1 truncate text-xs font-medium text-forest">
-                    {photo.name}
+              <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-white/80 bg-white/55 p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.9)] sm:col-span-2 sm:flex-nowrap">
+                <Avatar size="lg" className="size-16 ring-2 ring-white">
+                  {photoPreview && (
+                    <AvatarImage
+                      key={photoPreview}
+                      src={photoPreview}
+                      alt={`${customer.name} profile preview`}
+                    />
+                  )}
+                  <AvatarFallback className="bg-sage font-semibold text-white">
+                    {initialsOf(customer.name)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <Label
+                    htmlFor="profile-photo"
+                    className="text-sm font-semibold text-forest"
+                  >
+                    <LocalizedText
+                      text={
+                        "\n                  Profile photo\n                "
+                      }
+                    />
+                  </Label>
+                  <p className="mt-1 text-xs text-ink-soft">
+                    <LocalizedText
+                      text={
+                        "\n                  JPG or PNG, up to 5 MB.\n                "
+                      }
+                    />
                   </p>
-                )}
+                  {photo && (
+                    <p className="mt-1 truncate text-xs font-medium text-forest">
+                      {photo.name}
+                    </p>
+                  )}
+                </div>
+                <input
+                  ref={photoInput}
+                  id="profile-photo"
+                  type="file"
+                  accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                  onChange={handlePhotoChange}
+                  disabled={!editing || pending}
+                  className="sr-only"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!editing || pending}
+                  onClick={() => photoInput.current?.click()}
+                  className="shrink-0 rounded-xl border-white/80 bg-white/70 text-forest hover:bg-forest hover:text-white"
+                >
+                  <Upload aria-hidden className="size-4" />
+                  <LocalizedText
+                    text={savedImage || photo ? "Replace" : "Upload"}
+                  />
+                </Button>
               </div>
-              <input
-                ref={photoInput}
-                id="profile-photo"
-                type="file"
-                accept="image/jpeg,image/png,.jpg,.jpeg,.png"
-                onChange={handlePhotoChange}
-                disabled={!editing || pending}
-                className="sr-only"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!editing || pending}
-                onClick={() => photoInput.current?.click()}
-                className="shrink-0 rounded-xl border-white/80 bg-white/70 text-forest hover:bg-forest hover:text-white"
-              >
-                <Upload aria-hidden className="size-4" />
-                {savedImage || photo ? "Replace" : "Upload"}
-              </Button>
-            </div>
-        )}
+            )}
             <FormField
               label="Full name"
               name="name"
@@ -292,7 +315,7 @@ export function ProfileForm({
                 htmlFor="bio"
                 className="text-sm font-semibold text-forest"
               >
-                Bio
+                <LocalizedText text={"\n                Bio\n              "} />
               </Label>
               <Textarea
                 id="bio"
@@ -306,14 +329,17 @@ export function ProfileForm({
                   setSuccess(false)
                 }}
                 disabled={!editing || pending}
-                placeholder="Not provided"
+                placeholder={translateText(locale, "Not provided")}
                 className="mt-2 min-h-24 rounded-xl border-white/80 bg-white/60 text-ink placeholder:text-ink-soft/60 focus-visible:border-sage focus-visible:ring-4 focus-visible:ring-sage/20 disabled:bg-field/60"
               />
             </div>
             <FormField
               label="Account role"
               name="role"
-              value={customer.role.charAt(0).toUpperCase() + customer.role.slice(1)}
+              value={translateText(
+                locale,
+                customer.role.charAt(0).toUpperCase() + customer.role.slice(1)
+              )}
               disabled
               readOnly
               className="[&_input]:bg-field/60 [&_input]:text-ink-soft"
@@ -327,13 +353,24 @@ export function ProfileForm({
                 className="mr-auto inline-flex items-center gap-2 rounded-full bg-status-success-bg px-3 py-1.5 text-sm font-medium text-status-success-fg"
               >
                 <CircleCheck aria-hidden className="size-4" />
-                Changes saved
+                <LocalizedText
+                  text={"\n                Changes saved\n              "}
+                />
               </p>
             )}
             {pending && (
-              <p role="status" className="mr-auto flex items-center gap-2 text-sm text-ink-soft">
+              <p
+                role="status"
+                className="mr-auto flex items-center gap-2 text-sm text-ink-soft"
+              >
                 <Loader2 aria-hidden className="size-4 animate-spin" />
-                {photo ? "Uploading photo and saving profile..." : "Saving profile..."}
+                <LocalizedText
+                  text={
+                    photo
+                      ? "Uploading photo and saving profile..."
+                      : "Saving profile..."
+                  }
+                />
               </p>
             )}
             {editing && (
@@ -348,11 +385,17 @@ export function ProfileForm({
                     "bg-white/70 hover:bg-white"
                   )}
                 >
-                  Cancel
+                  <LocalizedText
+                    text={"\n                  Cancel\n                "}
+                  />
                 </Button>
                 <div className="min-w-40">
                   <AuthSubmit pending={pending} disabled={!dirty}>
-                    Save changes
+                    <LocalizedText
+                      text={
+                        "\n                    Save changes\n                  "
+                      }
+                    />
                   </AuthSubmit>
                 </div>
               </>

@@ -1,6 +1,8 @@
 "use client"
 
 import { ChevronDown, Search } from "lucide-react"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 
 const controlClass =
   "h-11 rounded-full border border-white/70 bg-white/60 text-sm text-ink transition-all duration-200 outline-none focus-visible:border-sage focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-sage/20"
@@ -16,6 +18,7 @@ export function SearchInput({
   placeholder: string
   label: string
 }) {
+  const { locale } = useLanguage()
   return (
     <div className="group relative min-w-0 flex-1">
       <Search
@@ -26,8 +29,8 @@ export function SearchInput({
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        aria-label={label}
-        placeholder={placeholder}
+        aria-label={translateText(locale, label)}
+        placeholder={translateText(locale, placeholder)}
         className={`${controlClass} w-full pr-4 pl-11 placeholder:text-ink-soft/60`}
       />
     </div>
@@ -45,17 +48,18 @@ export function FilterSelect({
   options: { value: string; label: string }[]
   label: string
 }) {
+  const { locale } = useLanguage()
   return (
     <div className="relative shrink-0">
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        aria-label={label}
+        aria-label={translateText(locale, label)}
         className={`${controlClass} w-full appearance-none pr-10 pl-4 sm:w-auto`}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
-            {option.label}
+            {translateText(locale, option.label)}
           </option>
         ))}
       </select>

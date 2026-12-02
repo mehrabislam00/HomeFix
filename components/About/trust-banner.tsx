@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
 import Link from "next/link"
 import { ShieldCheck } from "lucide-react"
 
@@ -17,11 +18,18 @@ export function TrustBanner() {
             </span>
             <div>
               <h2 className="font-[family-name:var(--font-manrope)] text-xl font-extrabold tracking-tight text-forest">
-                Trust is built into every step
+                <LocalizedText
+                  text={
+                    "\r\n                Trust is built into every step\r\n              "
+                  }
+                />
               </h2>
               <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
-                Admin-approved services, role-based accounts and payment only
-                after confirmed completion.
+                <LocalizedText
+                  text={
+                    "\r\n                Admin-approved services, role-based accounts and payment only\r\n                after confirmed completion.\r\n              "
+                  }
+                />
               </p>
             </div>
           </div>
@@ -33,7 +41,9 @@ export function TrustBanner() {
             )}
             asChild
           >
-            <Link href="/register">Create an account</Link>
+            <Link href="/register">
+              <LocalizedText text={"Create an account"} />
+            </Link>
           </Button>
         </div>
       </BlurFade>

@@ -1,4 +1,6 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 
 import { useState } from "react"
 import { format, isAfter, parseISO, startOfYear, subDays } from "date-fns"
@@ -10,7 +12,7 @@ import { PaymentStatusBadge } from "@/components/Dashboard/status-badge"
 import { getAdminTransaction } from "@/lib/Action/admin-actions"
 import type { AdminTransaction } from "@/lib/admin-data"
 import { btn } from "@/lib/button-styles"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import { rowClass, tdClass, thClass, TableCard } from "./table-card"
 import { FilterSelect, SearchInput } from "./table-toolbar"
 
@@ -103,35 +105,56 @@ export function TransactionsTable({
         }
       >
         <p aria-live="polite" className="sr-only">
-          {visible.length} payments
+          {visible.length}
+          <LocalizedText text={" payments\n        "} />
         </p>
         {visible.length ? (
           <table className="w-full min-w-[1120px] border-collapse">
             <thead className="bg-pale-sage/60">
               <tr>
                 <th scope="col" className={thClass}>
-                  Transaction ID
+                  <LocalizedText
+                    text={
+                      "\n                  Transaction ID\n                "
+                    }
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Customer
+                  <LocalizedText
+                    text={"\n                  Customer\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Service / Booking
+                  <LocalizedText
+                    text={
+                      "\n                  Service / Booking\n                "
+                    }
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Technician
+                  <LocalizedText
+                    text={"\n                  Technician\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Date
+                  <LocalizedText
+                    text={"\n                  Date\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Amount
+                  <LocalizedText
+                    text={"\n                  Amount\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Status
+                  <LocalizedText
+                    text={"\n                  Status\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Details
+                  <LocalizedText
+                    text={"\n                  Details\n                "}
+                  />
                 </th>
               </tr>
             </thead>
@@ -170,7 +193,7 @@ export function TransactionsTable({
                       "font-semibold text-forest tabular-nums"
                     )}
                   >
-                    {formatBDT(transaction.amount)}
+                    <LocalizedBDT amount={transaction.amount} />
                     <span className="ml-1 text-xs font-normal text-ink-muted">
                       {transaction.currency}
                     </span>
@@ -187,7 +210,11 @@ export function TransactionsTable({
                       aria-label={`View payment details for ${transaction.serviceTitle}`}
                     >
                       <Eye aria-hidden className="size-4" />
-                      View
+                      <LocalizedText
+                        text={
+                          "\n                      View\n                    "
+                        }
+                      />
                     </button>
                   </td>
                 </tr>
@@ -221,7 +248,9 @@ export function TransactionsTable({
         title="Payment details"
       >
         {loading && (
-          <p className="text-sm text-ink-soft">Loading payment details…</p>
+          <p className="text-sm text-ink-soft">
+            <LocalizedText text={"Loading payment details…"} />
+          </p>
         )}
         {detailError && (
           <p role="alert" className="text-sm text-status-rejected-fg">
@@ -238,7 +267,10 @@ export function TransactionsTable({
               { label: "Customer email", value: selected.customerEmail },
               { label: "Technician", value: selected.technician },
               { label: "Technician email", value: selected.technicianEmail },
-              { label: "Amount", value: formatBDT(selected.amount) },
+              {
+                label: "Amount",
+                value: <LocalizedBDT amount={selected.amount} />,
+              },
               { label: "Currency", value: selected.currency },
               { label: "Payment status", value: "Paid" },
               { label: "Payment method", value: selected.method },

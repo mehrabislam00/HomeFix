@@ -1,10 +1,12 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 import Image, { type StaticImageData } from "next/image"
 import Link from "next/link"
 import { ArrowRight, Star } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 
 export type FeaturedService = {
   id: string
@@ -65,7 +67,7 @@ export function ServiceCard({
           variant="outline"
           className="absolute top-3 left-3 h-7 rounded-full border-white/70 bg-white/75 px-3 text-xs leading-none font-semibold text-forest shadow-sm backdrop-blur-md"
         >
-          {category}
+          <LocalizedText text={category} />
         </Badge>
       </div>
 
@@ -85,14 +87,18 @@ export function ServiceCard({
                 <span className="text-ink-muted">({reviews})</span>
               </>
             ) : (
-              <span className="text-ink-muted">No reviews yet</span>
+              <span className="text-ink-muted">
+                <LocalizedText text={"No reviews yet"} />
+              </span>
             )}
           </span>
           <span className="leading-none">
             <strong className="font-[family-name:var(--font-manrope)] text-lg font-extrabold text-forest">
-              {formatBDT(price)}
+              <LocalizedBDT amount={price} />
             </strong>
-            <span className="ml-1 text-xs text-ink-muted">/visit</span>
+            <span className="ml-1 text-xs text-ink-muted">
+              <LocalizedText text={"/visit"} />
+            </span>
           </span>
         </div>
 
@@ -117,7 +123,7 @@ export function ServiceCard({
               </span>
             </span>
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest">
-              Details
+              <LocalizedText text={"\n              Details\n              "} />
               <ArrowRight
                 aria-hidden
                 className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"

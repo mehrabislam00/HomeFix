@@ -1,44 +1,51 @@
-import { CalendarCheck, CreditCard, Search, Wrench, type LucideIcon } from "lucide-react";
+"use client"
 
-import { BlurFade } from "@/components/magic/blur-fade";
+import { CalendarCheck, CreditCard, Search, Wrench } from "lucide-react"
 
-import { cn } from "@/lib/utils";
-import { DrawLine } from "../magic/draw-line";
+import { BlurFade } from "@/components/magic/blur-fade"
+import { useLanguage } from "@/components/i18n/language-provider"
 
-type Step = { title: string; description: string; icon: LucideIcon };
+import { cn } from "@/lib/utils"
+import { DrawLine } from "../magic/draw-line"
 
-const steps: Step[] = [
+const steps = [
   {
-    title: "Find a Service",
-    description: "Browse approved services by category, price and rating.",
+    title: "home.stepFind",
+    description: "home.stepFindDescription",
     icon: Search,
   },
   {
-    title: "Book a Technician",
-    description: "Pick a date, share your address and send the request.",
+    title: "home.stepBook",
+    description: "home.stepBookDescription",
     icon: CalendarCheck,
   },
   {
-    title: "Get It Repaired",
-    description: "Your technician accepts, arrives and completes the job.",
+    title: "home.stepRepair",
+    description: "home.stepRepairDescription",
     icon: Wrench,
   },
   {
-    title: "Pay Securely",
-    description: "Pay the final amount online once the work is done.",
+    title: "home.stepPay",
+    description: "home.stepPayDescription",
     icon: CreditCard,
   },
-];
+] as const
 
 export function HowItWorks() {
+  const { t } = useLanguage()
   return (
-    <section id="how-it-works" className="scroll-mt-28 px-4 py-10 sm:px-6 sm:py-14">
+    <section
+      id="how-it-works"
+      className="scroll-mt-28 px-4 py-10 sm:px-6 sm:py-14"
+    >
       <div className="mx-auto max-w-[1440px] rounded-[2rem] border border-line-strong/50 bg-pale-sage px-6 py-12 shadow-[inset_0_1px_0_rgb(255_255_255/0.8)] sm:px-10 sm:py-16">
         {/* Heading */}
         <BlurFade inView className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold text-sage-deep">How it works</p>
+          <p className="text-sm font-semibold text-sage-deep">
+            {t("home.howItWorks")}
+          </p>
           <h2 className="mt-2 font-[family-name:var(--font-manrope)] text-3xl font-extrabold tracking-tight text-forest sm:text-4xl">
-            From broken to fixed in four steps
+            {t("home.fourSteps")}
           </h2>
         </BlurFade>
 
@@ -47,17 +54,22 @@ export function HowItWorks() {
           {/* Desktop connector: runs through the centre of the four icon tiles */}
           <DrawLine
             axis="x"
-            className="absolute left-[12.5%] right-[12.5%] top-8 hidden border-t-2 border-dashed border-sage/60 lg:block"
+            className="absolute top-8 right-[12.5%] left-[12.5%] hidden border-t-2 border-dashed border-sage/60 lg:block"
           />
 
           {steps.map(({ title, description, icon: Icon }, i) => (
             <li key={title} className="group relative">
-              <BlurFade inView delay={0.1 + i * 0.12} y={16} className="flex gap-4 lg:flex-col lg:items-center lg:text-center">
+              <BlurFade
+                inView
+                delay={0.1 + i * 0.12}
+                y={16}
+                className="flex gap-4 lg:flex-col lg:items-center lg:text-center"
+              >
                 {/* Mobile connector to the next step */}
                 {i < steps.length - 1 && (
                   <span
                     aria-hidden
-                    className="absolute -bottom-6 left-[31px] top-[72px] border-l-2 border-dashed border-sage/60 lg:hidden"
+                    className="absolute top-[72px] -bottom-6 left-[31px] border-l-2 border-dashed border-sage/60 lg:hidden"
                   />
                 )}
 
@@ -79,12 +91,14 @@ export function HowItWorks() {
                 </span>
 
                 <div className="min-w-0 pt-1 lg:pt-0">
-                  <p className="text-xs font-semibold tracking-wide text-sage-deep lg:mt-5">Step {i + 1}</p>
+                  <p className="text-xs font-semibold tracking-wide text-sage-deep lg:mt-5">
+                    {t("home.step")} {i + 1}
+                  </p>
                   <h3 className="mt-1 font-[family-name:var(--font-manrope)] text-lg font-bold tracking-tight text-forest">
-                    {title}
+                    {t(title)}
                   </h3>
                   <p className="mt-1.5 max-w-[16rem] text-sm leading-relaxed text-ink-soft lg:mx-auto">
-                    {description}
+                    {t(description)}
                   </p>
                 </div>
               </BlurFade>
@@ -93,5 +107,5 @@ export function HowItWorks() {
         </ol>
       </div>
     </section>
-  );
+  )
 }

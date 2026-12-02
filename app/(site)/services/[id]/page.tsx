@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -11,6 +12,7 @@ import { ServiceOverview } from "@/components/Services/service-overview"
 import type { FeaturedService } from "@/components/home/service-card"
 import type { ServiceListing } from "@/lib/service-booking-data"
 import { ServiceBookingApiError } from "@/lib/service-booking-api"
+import { localizedMetadata } from "@/lib/localized-metadata"
 import {
   getAvailableServices,
   getServiceById,
@@ -33,7 +35,7 @@ export async function generateMetadata({
       description: service.description,
     }
   } catch {
-    return { title: "Service — HomeFix" }
+    return localizedMetadata({ title: "Service — HomeFix" })
   }
 }
 
@@ -94,7 +96,9 @@ const Details = async ({ params }: { params: Params }) => {
               aria-hidden
               className="size-4 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none"
             />
-            Back to services
+            <LocalizedText
+              text={"\n            Back to services\n          "}
+            />
           </Link>
         </BlurFade>
 
@@ -118,7 +122,11 @@ const Details = async ({ params }: { params: Params }) => {
                 role="status"
                 className="glass-card rounded-[1.75rem] p-6 text-sm font-medium text-ink-soft"
               >
-                This service is not currently accepting bookings.
+                <LocalizedText
+                  text={
+                    "\n                This service is not currently accepting bookings.\n              "
+                  }
+                />
               </p>
             )}
           </BlurFade>

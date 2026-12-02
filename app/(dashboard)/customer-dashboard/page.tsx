@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { format } from "date-fns"
 import { CalendarCheck, CircleCheck, Clock, Wallet } from "lucide-react"
 
 import { ACTIVE_STATUSES, firstName } from "@/lib/dashboard-data"
@@ -12,8 +11,11 @@ import { RecentBookings } from "@/components/Dashboard/recent-bookings"
 import { QuickActions } from "@/components/Dashboard/quick-actions"
 import { ApiError } from "@/components/Dashboard/api-error"
 import { redirect } from "next/navigation"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "Dashboard — HomeFix" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "Dashboard — HomeFix" })
+}
 
 const Dashboard = async () => {
   const [profileResult, bookingsResult] = await Promise.allSettled([
@@ -78,10 +80,7 @@ const Dashboard = async () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <WelcomeBanner
-        firstName={firstName(customer.name)}
-        dateLabel={format(new Date(), "EEEE, MMMM d")}
-      />
+      <WelcomeBanner firstName={firstName(customer.name)} date={new Date()} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard

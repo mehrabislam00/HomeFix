@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
@@ -34,9 +35,13 @@ export function TopRatedServices({
         {/* Heading */}
         <BlurFade inView className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-sage-deep">Featured</p>
+            <p className="text-sm font-semibold text-sage-deep">
+              <LocalizedText text={"Featured"} />
+            </p>
             <h2 className="mt-2 font-[family-name:var(--font-manrope)] text-3xl font-extrabold tracking-tight text-forest sm:text-4xl">
-              Top-rated services
+              <LocalizedText
+                text={"\n              Top-rated services\n            "}
+              />
             </h2>
           </div>
           <Button
@@ -48,7 +53,9 @@ export function TopRatedServices({
             asChild
           >
             <Link href="/services">
-              Browse all
+              <LocalizedText
+                text={"\n              Browse all\n              "}
+              />
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </Button>

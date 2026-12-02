@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
 import Link from "next/link"
 import {
   ArrowUpRight,
@@ -42,9 +43,11 @@ export function QuickActions({
     <BlurFade fade={false} delay={0.18} y={16} className="h-full">
       <section className="glass-card relative h-full rounded-[1.75rem] p-5 sm:p-7">
         <h2 className="font-[family-name:var(--font-manrope)] text-xl font-extrabold tracking-tight text-forest">
-          Quick actions
+          <LocalizedText text={"\n          Quick actions\n        "} />
         </h2>
-        <p className="mt-1 text-sm text-ink-soft">{description}</p>
+        <p className="mt-1 text-sm text-ink-soft">
+          <LocalizedText text={description} />
+        </p>
         <ul className="mt-5 flex flex-col gap-3">
           {actions.map(({ label, href, icon: Icon }) => (
             <li key={href}>
@@ -60,7 +63,7 @@ export function QuickActions({
                   />
                 </span>
                 <span className="flex-1 text-sm font-semibold text-forest">
-                  {label}
+                  <LocalizedText text={label} />
                 </span>
                 <ArrowUpRight
                   aria-hidden

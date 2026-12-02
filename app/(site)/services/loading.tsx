@@ -1,10 +1,17 @@
+"use client"
+
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export default function ServicesLoading() {
+  const { locale } = useLanguage()
+
   return (
     <main
       role="status"
-      aria-label="Loading services"
+      aria-label={translateText(locale, "Loading services")}
       className="mx-auto max-w-[1440px] px-6 py-12 sm:px-10"
     >
       <Skeleton className="h-10 w-72 rounded-xl bg-forest/10" />
@@ -14,7 +21,9 @@ export default function ServicesLoading() {
           <Skeleton key={index} className="h-80 rounded-3xl bg-forest/10" />
         ))}
       </div>
-      <span className="sr-only">Loading available services...</span>
+      <span className="sr-only">
+        <LocalizedText text={"Loading available services..."} />
+      </span>
     </main>
   )
 }

@@ -1,4 +1,5 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -58,7 +59,8 @@ export function BookingsList({
       />
 
       <p aria-live="polite" className="sr-only">
-        {visible.length} bookings
+        {visible.length}
+        <LocalizedText text={" bookings\n      "} />
       </p>
 
       <div className="mt-5 flex flex-col gap-3">
@@ -96,7 +98,9 @@ export function BookingsList({
               action={
                 filter === "all" && (
                   <Button className={cn(btn.md, btn.primary)} asChild>
-                    <Link href="/services">Explore services</Link>
+                    <Link href="/services">
+                      <LocalizedText text={"Explore services"} />
+                    </Link>
                   </Button>
                 )
               }

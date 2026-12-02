@@ -1,14 +1,27 @@
 /** Tiny client-side validators shared by the auth forms. Each returns an error message or "". */
-export const required = (label: string) => (v: string) => (v.trim() ? "" : `${label} is required.`);
+import type { MessageKey } from "@/lib/i18n"
 
-export const email = (v: string) => {
-  if (!v.trim()) return "Email is required.";
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "" : "Enter a valid email address.";
-};
+type Translate = (key: MessageKey) => string
 
-export const password = (v: string) => {
-  if (!v) return "Password is required.";
-  return v.length >= 8 ? "" : "Use at least 8 characters.";
-};
+export const required = (label: string, t?: Translate) => (v: string) =>
+  v.trim()
+    ? ""
+    : t
+      ? t("auth.requiredTemplate").replace("{label}", label)
+      : `${label} is required.`
 
-export type FieldErrors<T extends string> = Partial<Record<T, string>>;
+export const email = (v: string, t?: Translate) => {
+  if (!v.trim()) return t?.("auth.emailRequired") ?? "Email is required."
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+    ? ""
+    : (t?.("auth.validEmail") ?? "Enter a valid email address.")
+}
+
+export const password = (v: string, t?: Translate) => {
+  if (!v) return t?.("auth.passwordRequired") ?? "Password is required."
+  return v.length >= 8
+    ? ""
+    : (t?.("auth.passwordMin") ?? "Use at least 8 characters.")
+}
+
+export type FieldErrors<T extends string> = Partial<Record<T, string>>

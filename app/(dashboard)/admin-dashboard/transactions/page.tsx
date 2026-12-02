@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 import { Clock, ReceiptText, TrendingUp, Wallet } from "lucide-react"
 
 import { TransactionsTable } from "@/components/Admin/transactions-table"
@@ -10,9 +11,11 @@ import {
   getAdminTransactions,
 } from "@/lib/Action/admin-actions"
 import { summarizeTransactions } from "@/lib/admin-data"
-import { formatBDT } from "@/lib/utils"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "Payments — HomeFix Admin" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "Payments — HomeFix Admin" })
+}
 
 const Transactions = async () => {
   const [paymentResult, bookingsResult] = await Promise.allSettled([
@@ -66,9 +69,11 @@ const Transactions = async () => {
         <StatCard
           label="Collected revenue"
           value={
-            paymentData?.available
-              ? formatBDT(paymentData.statistics.totalRevenue)
-              : "Unavailable"
+            paymentData?.available ? (
+              <LocalizedBDT amount={paymentData.statistics.totalRevenue} />
+            ) : (
+              "Unavailable"
+            )
           }
           icon={Wallet}
           tone="green"
@@ -87,14 +92,18 @@ const Transactions = async () => {
         <StatCard
           label="Average payment"
           value={
-            paymentData?.available && paymentData.statistics.totalPayments
-              ? formatBDT(
+            paymentData?.available && paymentData.statistics.totalPayments ? (
+              <LocalizedBDT
+                amount={
                   paymentData.statistics.totalRevenue /
-                    paymentData.statistics.totalPayments
-                )
-              : paymentData?.available
-                ? formatBDT(0)
-                : "Unavailable"
+                  paymentData.statistics.totalPayments
+                }
+              />
+            ) : paymentData?.available ? (
+              <LocalizedBDT amount={0} />
+            ) : (
+              "Unavailable"
+            )
           }
           icon={TrendingUp}
           tone="blue"
@@ -103,9 +112,11 @@ const Transactions = async () => {
         <StatCard
           label="Awaiting payment"
           value={
-            paymentData?.available && bookingsResult.status === "fulfilled"
-              ? formatBDT(summary.awaitingAmount)
-              : "Unavailable"
+            paymentData?.available && bookingsResult.status === "fulfilled" ? (
+              <LocalizedBDT amount={summary.awaitingAmount} />
+            ) : (
+              "Unavailable"
+            )
           }
           hint={
             paymentData?.available && bookingsResult.status === "fulfilled"

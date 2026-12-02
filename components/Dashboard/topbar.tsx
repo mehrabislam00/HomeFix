@@ -50,6 +50,9 @@ import { dashboardConfig, type DashboardVariant } from "@/lib/dashboard-config"
 import { initialsOf } from "@/lib/dashboard-data"
 import { cn } from "@/lib/utils"
 import { SidebarContent, type DashboardUser } from "./sidebar"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { LanguageSwitcher } from "@/components/i18n/language-switcher"
+import type { MessageKey } from "@/lib/i18n"
 
 const popoverClass =
   "gap-0 rounded-3xl border border-white/70 bg-white/75 p-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.95),0_2px_4px_rgb(38_58_50/0.05),0_28px_60px_-22px_rgb(38_58_50/0.5)] ring-0 backdrop-blur-2xl backdrop-saturate-150 duration-200 data-open:slide-in-from-top-2"
@@ -78,6 +81,7 @@ function UserAvatar({
 }
 
 function Notifications() {
+  const { t } = useLanguage()
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [items, setItems] = useState<NotificationItem[]>([])
@@ -188,8 +192,8 @@ function Notifications() {
       <PopoverTrigger
         aria-label={
           unreadCount > 0
-            ? `Notifications, ${unreadCount} unread`
-            : "Notifications"
+            ? `${t("dashboard.notifications")}, ${unreadCount} ${t("dashboard.unread")}`
+            : t("dashboard.notifications")
         }
         className="relative flex size-11 items-center justify-center rounded-full border border-white/70 bg-white/60 text-forest transition-all duration-200 outline-none hover:bg-white focus-visible:ring-4 focus-visible:ring-sage/40 active:scale-95 motion-reduce:active:scale-100"
       >
@@ -211,10 +215,12 @@ function Notifications() {
         <div className="flex items-center justify-between border-b border-forest/10 px-4 py-3">
           <div>
             <p className="font-[family-name:var(--font-manrope)] text-sm font-bold text-forest">
-              Notifications
+              {t("dashboard.notifications")}
             </p>
             <p className="mt-0.5 text-xs text-ink-soft">
-              {unreadCount ? `${unreadCount} unread` : "Your latest updates"}
+              {unreadCount
+                ? `${unreadCount} ${t("dashboard.unread")}`
+                : t("dashboard.latestUpdates")}
             </p>
           </div>
           <button
@@ -224,7 +230,7 @@ function Notifications() {
             className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold text-forest transition-colors hover:bg-forest/10 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <CheckCheck aria-hidden className="size-3.5" />
-            Mark all read
+            {t("dashboard.markAllRead")}
           </button>
         </div>
         {error && (
@@ -238,14 +244,14 @@ function Notifications() {
               onClick={() => void refresh()}
               className="shrink-0 font-semibold underline underline-offset-2"
             >
-              Retry
+              {t("dashboard.retry")}
             </button>
           </div>
         )}
         {loading && items.length === 0 ? (
           <div className="flex items-center justify-center gap-2 px-4 py-10 text-sm text-ink-soft">
             <LoaderCircle aria-hidden className="size-4 animate-spin" />
-            Loading notifications
+            {t("dashboard.loadingNotifications")}
           </div>
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center px-5 py-9 text-center">
@@ -253,10 +259,10 @@ function Notifications() {
               <BellOff aria-hidden strokeWidth={1.75} className="size-6" />
             </span>
             <p className="mt-3 text-sm font-semibold text-forest">
-              You&apos;re all caught up
+              {t("dashboard.allCaughtUp")}
             </p>
             <p className="mt-1 text-xs text-ink-soft">
-              Booking and account updates will appear here.
+              {t("dashboard.notificationEmpty")}
             </p>
           </div>
         ) : (
@@ -272,7 +278,7 @@ function Notifications() {
                       </span>
                       {!item.readAt && (
                         <span
-                          aria-label="Unread"
+                          aria-label={t("dashboard.unread")}
                           className="mt-1.5 size-2 shrink-0 rounded-full bg-sage-deep"
                         />
                       )}
@@ -284,7 +290,7 @@ function Notifications() {
                       dateTime={item.createdAt}
                       className="mt-1.5 block text-[11px] font-medium text-ink-muted"
                     >
-                      {notificationTime(item.createdAt)}
+                      {notificationTime(item.createdAt, t)}
                     </time>
                   </span>
                 </>
@@ -315,7 +321,7 @@ function Notifications() {
                   )}
                   <button
                     type="button"
-                    aria-label={`Dismiss ${item.title}`}
+                    aria-label={`${t("dashboard.dismiss")} ${item.title}`}
                     disabled={busy}
                     onClick={() => void dismiss(item)}
                     className="absolute top-2.5 right-2.5 flex size-6 items-center justify-center rounded-full text-ink-muted opacity-100 transition-all hover:bg-white hover:text-forest focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-sage sm:opacity-0 sm:group-hover:opacity-100"
@@ -354,10 +360,10 @@ function NotificationIcon({ type }: { type: NotificationType }) {
   )
 }
 
-function notificationTime(value: string) {
+function notificationTime(value: string, t: (key: MessageKey) => string) {
   const date = new Date(value)
   return Number.isNaN(date.getTime())
-    ? "Recently"
+    ? t("dashboard.recently")
     : formatDistanceToNow(date, { addSuffix: true })
 }
 
@@ -368,6 +374,7 @@ function AccountMenu({
   user: DashboardUser
   variant: DashboardVariant
 }) {
+  const { t } = useLanguage()
   const pathname = usePathname()
   const { basePath } = dashboardConfig[variant]
   const [openedOn, setOpenedOn] = useState<string | null>(null)
@@ -380,7 +387,7 @@ function AccountMenu({
       onOpenChange={(next) => setOpenedOn(next ? pathname : null)}
     >
       <PopoverTrigger
-        aria-label="Open account menu"
+        aria-label={t("dashboard.openAccountMenu")}
         className={cn(
           "rounded-full transition-transform duration-150 outline-none focus-visible:ring-4 focus-visible:ring-sage/40 active:scale-95 motion-reduce:active:scale-100",
           open && "ring-4 ring-sage/30"
@@ -405,10 +412,13 @@ function AccountMenu({
           </div>
         </div>
         <div aria-hidden className="mx-2 h-px bg-forest/10" />
-        <nav aria-label="Account" className="mt-2 flex flex-col gap-0.5">
+        <nav
+          aria-label={t("dashboard.account")}
+          className="mt-2 flex flex-col gap-0.5"
+        >
           <Link href={basePath} onClick={close} className={itemClass}>
             <LayoutGrid aria-hidden strokeWidth={1.75} className={iconClass} />
-            Overview
+            {t("dashboard.overview")}
           </Link>
           <Link
             href={`${basePath}/profile`}
@@ -416,11 +426,11 @@ function AccountMenu({
             className={itemClass}
           >
             <User aria-hidden strokeWidth={1.75} className={iconClass} />
-            My Profile
+            {t("dashboard.myProfile")}
           </Link>
           <Link href="/" onClick={close} className={itemClass}>
             <House aria-hidden strokeWidth={1.75} className={iconClass} />
-            Back to site
+            {t("dashboard.backToSite")}
           </Link>
         </nav>
         <div aria-hidden className="mx-2 my-2 h-px bg-forest/10" />
@@ -437,7 +447,7 @@ function AccountMenu({
               strokeWidth={1.75}
               className="size-[18px] text-ink-soft transition-colors group-hover:text-status-rejected-fg"
             />
-            Log out
+            {t("dashboard.signOutAction")}
           </button>
         </form>
       </PopoverContent>
@@ -452,6 +462,7 @@ export function Topbar({
   user: DashboardUser
   variant?: DashboardVariant
 }) {
+  const { t } = useLanguage()
   const [open, setOpen] = useState(false)
 
   return (
@@ -462,7 +473,7 @@ export function Topbar({
           render={
             <Button
               variant="ghost"
-              aria-label="Open menu"
+              aria-label={t("nav.openMenu")}
               className="size-11 shrink-0 rounded-full border border-white/70 bg-white/60 p-0 text-forest hover:bg-white lg:hidden"
             >
               <Menu className="size-5" />
@@ -474,7 +485,7 @@ export function Topbar({
           className="w-[min(88vw,20rem)] gap-0 border-white/60 bg-ivory/85 p-3 backdrop-blur-2xl"
         >
           <SheetHeader className="sr-only p-0">
-            <SheetTitle>Dashboard menu</SheetTitle>
+            <SheetTitle>{t("dashboard.dashboardMenu")}</SheetTitle>
           </SheetHeader>
           <SidebarContent
             user={user}
@@ -496,13 +507,14 @@ export function Topbar({
         <input
           name="q"
           type="search"
-          aria-label="Search services"
-          placeholder="Search services…"
+          aria-label={t("dashboard.searchServices")}
+          placeholder={t("dashboard.searchPlaceholder")}
           className="h-11 w-full rounded-full border border-white/70 bg-white/60 pr-4 pl-11 text-sm text-ink transition-all duration-200 outline-none placeholder:text-ink-soft/60 focus-visible:border-sage focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-sage/20"
         />
       </form>
 
       <div className="ml-auto flex items-center gap-2">
+        <LanguageSwitcher />
         <Notifications />
         <AccountMenu user={user} variant={variant} />
       </div>

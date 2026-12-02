@@ -1,3 +1,7 @@
+"use client"
+
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { useLanguage } from "@/components/i18n/language-provider"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, BadgeCheck } from "lucide-react"
@@ -6,29 +10,39 @@ import { BlurFade } from "@/components/magic/blur-fade"
 import { Button } from "@/components/ui/button"
 import { btn } from "@/lib/button-styles"
 import { cn } from "@/lib/utils"
+import { translateText } from "@/lib/i18n"
 import teamImg from "@/assets/about-team.jpg"
 
 export function AboutHero() {
+  const { locale } = useLanguage()
+
   return (
     <section className="mx-auto grid max-w-[1440px] items-center gap-12 px-6 pt-12 pb-10 sm:px-10 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:pt-16">
       {/* Copy */}
       <div className="flex flex-col items-start">
         <BlurFade>
-          <p className="text-sm font-semibold text-sage-deep">About HomeFix</p>
+          <p className="text-sm font-semibold text-sage-deep">
+            <LocalizedText text={"About HomeFix"} />
+          </p>
         </BlurFade>
         <BlurFade delay={0.08} blur={8} className="mt-3">
           <h1 className="font-[family-name:var(--font-manrope)] text-5xl leading-[1.04] font-extrabold tracking-tight text-forest sm:text-6xl">
-            Your home, our
+            <LocalizedText
+              text={"\r\n            Your home, our\r\n            "}
+            />
             <br />
-            <span className="shiny-text">responsibility.</span>
+            <span className="shiny-text">
+              <LocalizedText text={"responsibility."} />
+            </span>
           </h1>
         </BlurFade>
         <BlurFade delay={0.16} blur={6}>
           <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-ink-soft">
-            HomeFix is a marketplace that connects homeowners with skilled
-            technicians for appliance repair, electrical work, plumbing and
-            everyday maintenance — with clear pricing and a booking flow you can
-            follow from request to payment.
+            <LocalizedText
+              text={
+                "\r\n            HomeFix is a marketplace that connects homeowners with skilled\r\n            technicians for appliance repair, electrical work, plumbing and\r\n            everyday maintenance — with clear pricing and a booking flow you can\r\n            follow from request to payment.\r\n          "
+              }
+            />
           </p>
         </BlurFade>
         <BlurFade delay={0.24} className="mt-8">
@@ -42,7 +56,11 @@ export function AboutHero() {
               asChild
             >
               <Link href="/services">
-                Explore Services
+                <LocalizedText
+                  text={
+                    "\r\n                Explore Services\r\n                "
+                  }
+                />
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             </Button>
@@ -50,7 +68,9 @@ export function AboutHero() {
               className={cn(btn.lg, btn.outline, "bg-surface hover:bg-field")}
               asChild
             >
-              <Link href="/become-a-technician">Join as Technician</Link>
+              <Link href="/become-a-technician">
+                <LocalizedText text={"Join as Technician"} />
+              </Link>
             </Button>
           </div>
         </BlurFade>
@@ -63,7 +83,10 @@ export function AboutHero() {
             <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-card-tint ring-1 ring-forest/10">
               <Image
                 src={teamImg}
-                alt="A HomeFix technician greeting a homeowner at the door"
+                alt={translateText(
+                  locale,
+                  "A HomeFix technician greeting a homeowner at the door"
+                )}
                 fill
                 priority
                 placeholder="blur"
@@ -89,10 +112,18 @@ export function AboutHero() {
               </span>
               <div className="leading-tight">
                 <p className="text-sm font-semibold text-forest">
-                  Approved technicians only
+                  <LocalizedText
+                    text={
+                      "\r\n                  Approved technicians only\r\n                "
+                    }
+                  />
                 </p>
                 <p className="text-xs text-ink-soft">
-                  Reviewed by the HomeFix team
+                  <LocalizedText
+                    text={
+                      "\r\n                  Reviewed by the HomeFix team\r\n                "
+                    }
+                  />
                 </p>
               </div>
             </div>

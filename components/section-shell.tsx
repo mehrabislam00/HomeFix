@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from "react"
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 /**
  * SectionShell — a clearly bounded container for a page section
@@ -27,30 +28,35 @@ export function SectionShell({
   children,
   className,
 }: {
-  id?: string;
-  title: string;
-  description?: string;
-  action?: ReactNode;
-  children: ReactNode;
-  className?: string;
+  id?: string
+  title: string
+  description?: string
+  action?: ReactNode
+  children: ReactNode
+  className?: string
 }) {
   return (
-    <section id={id} className="scroll-mt-28 px-4 py-10 sm:px-6 sm:py-14">
+    <section
+      id={id}
+      className="w-full min-w-0 scroll-mt-28 px-4 py-10 sm:px-6 sm:py-14"
+    >
       <div
         className={cn(
-          "mx-auto max-w-[1280px] overflow-hidden rounded-[2rem] border border-line-strong/70 bg-surface",
+          "mx-auto w-full max-w-[1280px] min-w-0 overflow-hidden rounded-[2rem] border border-line-strong/70 bg-surface",
           "shadow-[0_1px_0_rgb(255_255_255),0_30px_70px_-36px_rgb(38_58_50/0.35)]",
           className
         )}
       >
         {/* Header */}
-        <div className="flex flex-col gap-5 px-6 pb-7 pt-9 sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:pt-11">
-          <div className="max-w-2xl">
+        <div className="flex flex-col gap-5 px-6 pt-9 pb-7 sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:pt-11">
+          <div className="w-full max-w-2xl min-w-0">
             <h2 className="font-[family-name:var(--font-manrope)] text-3xl font-extrabold tracking-tight text-forest sm:text-4xl">
-              {title}
+              <LocalizedText text={title} />
             </h2>
             {description && (
-              <p className="mt-3 text-base leading-relaxed text-ink-soft sm:text-lg">{description}</p>
+              <p className="mt-3 w-full max-w-full text-base leading-relaxed break-words text-ink-soft sm:text-lg">
+                <LocalizedText text={description} />
+              </p>
             )}
           </div>
           {action && <div className="shrink-0">{action}</div>}
@@ -59,10 +65,12 @@ export function SectionShell({
         <div className="mx-6 h-px bg-line sm:mx-10" aria-hidden />
 
         {/* Content well */}
-        <div className="p-4 sm:p-6">
-          <div className="rounded-3xl bg-pale-sage/70 p-4 ring-1 ring-forest/5 sm:p-6">{children}</div>
+        <div className="min-w-0 p-4 sm:p-6">
+          <div className="min-w-0 rounded-3xl bg-pale-sage/70 p-4 ring-1 ring-forest/5 sm:p-6">
+            {children}
+          </div>
         </div>
       </div>
     </section>
-  );
+  )
 }

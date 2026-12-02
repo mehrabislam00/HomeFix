@@ -1,4 +1,5 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 import { useState } from "react"
 import { format, parseISO } from "date-fns"
@@ -25,6 +26,8 @@ import { DetailRows, DetailSheet } from "./detail-sheet"
 import { rowClass, tdClass, thClass, TableCard } from "./table-card"
 import { FilterSelect, SearchInput } from "./table-toolbar"
 import { RoleBadge, UserStatusBadge } from "./user-badges"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 
 const roleOptions = [
   { value: "all", label: "All roles" },
@@ -98,6 +101,7 @@ export function UsersTable({
   users: AdminUser[]
   currentUserEmail: string
 }) {
+  const { locale, t } = useLanguage()
   const [users, setUsers] = useState(initialUsers)
   const [query, setQuery] = useState("")
   const [role, setRole] = useState("all")
@@ -133,7 +137,9 @@ export function UsersTable({
     try {
       const userActivity = await getAdminUserActivity(user.id)
       if (userActivity.user.id !== user.id) {
-        throw new Error("The activity response did not match the selected user.")
+        throw new Error(
+          "The activity response did not match the selected user."
+        )
       }
       setSelected(userActivity.user)
       setForm(userForm(userActivity.user))
@@ -288,7 +294,12 @@ export function UsersTable({
   }
 
   async function removeUser() {
-    if (!selected || !window.confirm(`Permanently delete ${selected.name}?`)) {
+    if (
+      !selected ||
+      !window.confirm(
+        t("admin.confirmDeleteUser").replace("{name}", selected.name)
+      )
+    ) {
       return
     }
     setBusy(true)
@@ -340,26 +351,37 @@ export function UsersTable({
         }
       >
         <p aria-live="polite" className="sr-only">
-          {visible.length} users
+          {visible.length}
+          <LocalizedText text={" users\n        "} />
         </p>
         {visible.length ? (
           <table className="w-full min-w-[720px] border-collapse">
             <thead className="bg-pale-sage/60">
               <tr>
                 <th scope="col" className={thClass}>
-                  User
+                  <LocalizedText
+                    text={"\n                  User\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Role
+                  <LocalizedText
+                    text={"\n                  Role\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Status
+                  <LocalizedText
+                    text={"\n                  Status\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Joined
+                  <LocalizedText
+                    text={"\n                  Joined\n                "}
+                  />
                 </th>
                 <th scope="col" className={cn(thClass, "text-right")}>
-                  Actions
+                  <LocalizedText
+                    text={"\n                  Actions\n                "}
+                  />
                 </th>
               </tr>
             </thead>
@@ -376,7 +398,11 @@ export function UsersTable({
                             {user.name}
                             {isYou && (
                               <span className="ml-1.5 text-xs font-normal text-ink-muted">
-                                (you)
+                                <LocalizedText
+                                  text={
+                                    "\n                                (you)\n                              "
+                                  }
+                                />
                               </span>
                             )}
                           </p>
@@ -398,7 +424,10 @@ export function UsersTable({
                     <td className={cn(tdClass, "text-right")}>
                       {isYou ? (
                         <span
-                          aria-label="No actions for your own account"
+                          aria-label={translateText(
+                            locale,
+                            "No actions for your own account"
+                          )}
                           className="text-ink-muted"
                         >
                           —
@@ -434,7 +463,7 @@ export function UsersTable({
           role="status"
           className="rounded-2xl bg-status-success-bg px-4 py-3 text-sm font-medium text-status-success-fg"
         >
-          {notice}
+          <LocalizedText text={notice} />
         </p>
       )}
 
@@ -474,7 +503,11 @@ export function UsersTable({
             />
             {loadingDetails ? (
               <p role="status" className="text-sm text-ink-soft">
-                Loading account activity…
+                <LocalizedText
+                  text={
+                    "\n                Loading account activity…\n              "
+                  }
+                />
               </p>
             ) : activity ? (
               <DetailRows
@@ -493,7 +526,11 @@ export function UsersTable({
             {activity?.services.length ? (
               <div className="flex flex-col gap-2">
                 <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
-                  Technician services
+                  <LocalizedText
+                    text={
+                      "\n                  Technician services\n                "
+                    }
+                  />
                 </p>
                 {activity.services.slice(0, 5).map((service) => (
                   <p key={service.id} className="text-sm text-ink">
@@ -505,7 +542,11 @@ export function UsersTable({
             {activity?.bookings.length ? (
               <div className="flex flex-col gap-2">
                 <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
-                  Recent bookings
+                  <LocalizedText
+                    text={
+                      "\n                  Recent bookings\n                "
+                    }
+                  />
                 </p>
                 {activity.bookings.map((booking) => (
                   <p key={booking.id} className="text-sm text-ink">
@@ -523,7 +564,9 @@ export function UsersTable({
               }}
             >
               <label className={labelClass}>
-                Name
+                <LocalizedText
+                  text={"\n                Name\n                "}
+                />
                 <input
                   className={fieldClass}
                   value={form.name}
@@ -534,7 +577,9 @@ export function UsersTable({
                 />
               </label>
               <label className={labelClass}>
-                Profile image URL
+                <LocalizedText
+                  text={"\n                Profile image URL\n                "}
+                />
                 <input
                   className={fieldClass}
                   value={form.image}
@@ -544,7 +589,9 @@ export function UsersTable({
                 />
               </label>
               <label className={labelClass}>
-                Phone
+                <LocalizedText
+                  text={"\n                Phone\n                "}
+                />
                 <input
                   className={fieldClass}
                   value={form.phone}
@@ -554,7 +601,9 @@ export function UsersTable({
                 />
               </label>
               <label className={labelClass}>
-                Area
+                <LocalizedText
+                  text={"\n                Area\n                "}
+                />
                 <input
                   className={fieldClass}
                   value={form.area}
@@ -564,7 +613,9 @@ export function UsersTable({
                 />
               </label>
               <label className={labelClass}>
-                Bio
+                <LocalizedText
+                  text={"\n                Bio\n                "}
+                />
                 <textarea
                   className={`${fieldClass} h-20 py-2`}
                   value={form.bio}
@@ -576,7 +627,11 @@ export function UsersTable({
               {selected.role === "technician" && (
                 <>
                   <label className={labelClass}>
-                    Skills (comma-separated)
+                    <LocalizedText
+                      text={
+                        "\n                    Skills (comma-separated)\n                    "
+                      }
+                    />
                     <input
                       className={fieldClass}
                       value={form.skills}
@@ -586,7 +641,11 @@ export function UsersTable({
                     />
                   </label>
                   <label className={labelClass}>
-                    Service categories (comma-separated)
+                    <LocalizedText
+                      text={
+                        "\n                    Service categories (comma-separated)\n                    "
+                      }
+                    />
                     <input
                       className={fieldClass}
                       value={form.serviceCategories}
@@ -599,7 +658,11 @@ export function UsersTable({
                     />
                   </label>
                   <label className={labelClass}>
-                    Experience (years)
+                    <LocalizedText
+                      text={
+                        "\n                    Experience (years)\n                    "
+                      }
+                    />
                     <input
                       className={fieldClass}
                       type="number"
@@ -613,7 +676,11 @@ export function UsersTable({
                     />
                   </label>
                   <label className={labelClass}>
-                    Availability (JSON object)
+                    <LocalizedText
+                      text={
+                        "\n                    Availability (JSON object)\n                    "
+                      }
+                    />
                     <textarea
                       className={`${fieldClass} h-24 py-2 font-mono text-xs`}
                       value={form.availability}
@@ -634,7 +701,11 @@ export function UsersTable({
                       setForm({ ...form, emailVerified: event.target.checked })
                     }
                   />
-                  Email verified
+                  <LocalizedText
+                    text={
+                      "\n                  Email verified\n                "
+                    }
+                  />
                 </label>
               )}
               {error && (
@@ -644,7 +715,7 @@ export function UsersTable({
               )}
               {notice && (
                 <p role="status" className="text-sm text-status-success-fg">
-                  {notice}
+                  <LocalizedText text={notice} />
                 </p>
               )}
               <Button
@@ -655,7 +726,9 @@ export function UsersTable({
                 {busy && (
                   <Loader2 aria-hidden className="size-4 animate-spin" />
                 )}
-                Save changes
+                <LocalizedText
+                  text={"\n                Save changes\n              "}
+                />
               </Button>
             </form>
             {selected.email !== currentUserEmail && (
@@ -672,7 +745,13 @@ export function UsersTable({
                   ) : (
                     <Ban aria-hidden className="size-4" />
                   )}
-                  {selected.status === "suspended" ? "Unban user" : "Ban user"}
+                  <LocalizedText
+                    text={
+                      selected.status === "suspended"
+                        ? "Unban user"
+                        : "Ban user"
+                    }
+                  />
                 </Button>
                 <Button
                   type="button"
@@ -682,12 +761,20 @@ export function UsersTable({
                   className={cn(btn.md, btn.outline, "text-status-rejected-fg")}
                 >
                   <Trash2 aria-hidden className="size-4" />
-                  Delete account
+                  <LocalizedText
+                    text={
+                      "\n                  Delete account\n                "
+                    }
+                  />
                 </Button>
                 <Button className={cn(btn.lg, btn.primary)} asChild>
                   <a href={`mailto:${selected.email}`}>
                     <Mail aria-hidden className="size-4" />
-                    Email user
+                    <LocalizedText
+                      text={
+                        "\n                    Email user\n                  "
+                      }
+                    />
                   </a>
                 </Button>
               </div>

@@ -1,4 +1,5 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { CircleCheck, ImagePlus, Info, Tag } from "lucide-react"
@@ -21,6 +22,8 @@ import {
 } from "@/lib/technician-data"
 import { cn } from "@/lib/utils"
 import { required, type FieldErrors } from "@/lib/validation"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024
 const categories = serviceCategories.filter((c) => c.slug !== "all")
@@ -37,6 +40,7 @@ export function AddServiceForm({
 }: {
   onSubmit?: (values: NewServiceValues) => Promise<NewServiceResult>
 }) {
+  const { locale, t } = useLanguage()
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState("")
   const [pending, setPending] = useState(false)
@@ -78,7 +82,7 @@ export function AddServiceForm({
     const price = Number(priceText)
 
     const next: Errors = {
-      title: required("Service name")(title),
+      title: required(translateText(locale, "Service name"), t)(title),
       category: category ? "" : "Select a category.",
       price:
         priceText.trim() && Number.isFinite(price) && price > 0
@@ -131,10 +135,16 @@ export function AddServiceForm({
           <CircleCheck aria-hidden className="size-7" strokeWidth={1.75} />
         </span>
         <h2 className="mt-4 font-[family-name:var(--font-manrope)] text-xl font-extrabold text-forest">
-          Submitted for approval
+          <LocalizedText
+            text={"\r\n          Submitted for approval\r\n        "}
+          />
         </h2>
         <p className="mt-2 max-w-sm text-sm text-ink-soft">
-          Our team will review your listing. It becomes bookable once approved.
+          <LocalizedText
+            text={
+              "\r\n          Our team will review your listing. It becomes bookable once approved.\r\n        "
+            }
+          />
         </p>
       </div>
     )
@@ -145,9 +155,15 @@ export function AddServiceForm({
       <p className="flex items-center gap-2.5 rounded-2xl border border-status-requested-fg/15 bg-status-requested-bg px-4 py-3 text-sm text-status-requested-fg">
         <Info aria-hidden className="size-4 shrink-0" />
         <span>
-          New services start as{" "}
-          <strong className="font-semibold">Pending Approval</strong> and become
-          bookable once an admin approves them.
+          <LocalizedText text={"\r\n          New services start as"} />{" "}
+          <strong className="font-semibold">
+            <LocalizedText text={"Pending Approval"} />
+          </strong>
+          <LocalizedText
+            text={
+              " and become\r\n          bookable once an admin approves them.\r\n        "
+            }
+          />
         </span>
       </p>
 
@@ -173,7 +189,9 @@ export function AddServiceForm({
                   htmlFor="service-category"
                   className="text-sm font-semibold text-forest"
                 >
-                  Category
+                  <LocalizedText
+                    text={"\r\n                  Category\r\n                "}
+                  />
                 </Label>
                 <NativeSelect
                   id="service-category"
@@ -183,17 +201,24 @@ export function AddServiceForm({
                   className="mt-2 w-full [&_select]:h-12 [&_select]:rounded-xl [&_select]:border-line-strong [&_select]:bg-surface [&_select]:pl-3.5 [&_select]:text-base [&_select]:text-ink"
                 >
                   <NativeSelectOption value="" disabled>
-                    Select a category
+                    <LocalizedText
+                      text={
+                        "\r\n                    Select a category\r\n                  "
+                      }
+                    />
                   </NativeSelectOption>
                   {categories.map(({ slug, label }) => (
                     <NativeSelectOption key={slug} value={label}>
-                      {label}
+                      <LocalizedText text={label} />
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
                 {errors.category && (
-                  <p role="alert" className="mt-1.5 text-xs font-medium text-status-rejected-fg">
-                    {errors.category}
+                  <p
+                    role="alert"
+                    className="mt-1.5 text-xs font-medium text-status-rejected-fg"
+                  >
+                    <LocalizedText text={errors.category} />
                   </p>
                 )}
               </div>
@@ -213,7 +238,9 @@ export function AddServiceForm({
                 htmlFor="service-description"
                 className="text-sm font-semibold text-forest"
               >
-                Description
+                <LocalizedText
+                  text={"\r\n                Description\r\n              "}
+                />
               </Label>
               <Textarea
                 id="service-description"
@@ -221,13 +248,19 @@ export function AddServiceForm({
                 maxLength={SERVICE_DESCRIPTION_MAX}
                 onChange={(e) => setDescription(e.target.value)}
                 aria-invalid={errors.description ? true : undefined}
-                placeholder="What's included, typical duration, parts warranty…"
+                placeholder={translateText(
+                  locale,
+                  "What's included, typical duration, parts warranty…"
+                )}
                 className="mt-2 min-h-32 rounded-xl border-line-strong bg-surface text-base text-ink placeholder:text-ink-soft/60 focus-visible:border-sage focus-visible:ring-4 focus-visible:ring-sage/20"
               />
               <div className="mt-1.5 flex items-start justify-between gap-3">
                 {errors.description ? (
-                  <p role="alert" className="text-xs font-medium text-status-rejected-fg">
-                    {errors.description}
+                  <p
+                    role="alert"
+                    className="text-xs font-medium text-status-rejected-fg"
+                  >
+                    <LocalizedText text={errors.description} />
                   </p>
                 ) : (
                   <span />
@@ -247,37 +280,59 @@ export function AddServiceForm({
             <label className="flex items-center justify-between gap-4 rounded-2xl border border-white/80 bg-white/60 px-4 py-3.5">
               <span className="leading-tight">
                 <span className="block text-sm font-semibold text-forest">
-                  Accepting bookings
+                  <LocalizedText
+                    text={
+                      "\r\n                  Accepting bookings\r\n                "
+                    }
+                  />
                 </span>
                 <span className="mt-1 block text-xs text-ink-soft">
-                  Turn off to pause new requests.
+                  <LocalizedText
+                    text={
+                      "\r\n                  Turn off to pause new requests.\r\n                "
+                    }
+                  />
                 </span>
               </span>
               <Switch
                 checked={accepting}
                 onCheckedChange={setAccepting}
-                aria-label="Accepting bookings"
+                aria-label={translateText(locale, "Accepting bookings")}
               />
             </label>
           </div>
 
           <div className="flex flex-col gap-4">
             <div>
-              <p className="text-sm font-semibold text-forest">Service image</p>
+              <p className="text-sm font-semibold text-forest">
+                <LocalizedText text={"Service image"} />
+              </p>
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                aria-label="Upload service image"
+                aria-label={translateText(locale, "Upload service image")}
                 className="group relative mt-2 flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed border-forest/25 bg-white/50 text-ink-soft transition-colors hover:border-sage hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
               >
                 {preview ? (
                   // eslint-disable-next-line @next/next/no-img-element -- local blob preview
-                  <img src={preview} alt="Selected service" className="absolute inset-0 size-full object-cover" />
+                  <img
+                    src={preview}
+                    alt={translateText(locale, "Selected service")}
+                    className="absolute inset-0 size-full object-cover"
+                  />
                 ) : (
                   <>
-                    <ImagePlus aria-hidden strokeWidth={1.75} className="size-8 text-forest transition-transform duration-200 group-hover:-rotate-6 motion-reduce:transition-none" />
-                    <span className="text-sm font-medium text-forest">Click to upload</span>
-                    <span className="text-xs">PNG or JPG, up to 5 MB</span>
+                    <ImagePlus
+                      aria-hidden
+                      strokeWidth={1.75}
+                      className="size-8 text-forest transition-transform duration-200 group-hover:-rotate-6 motion-reduce:transition-none"
+                    />
+                    <span className="text-sm font-medium text-forest">
+                      <LocalizedText text={"Click to upload"} />
+                    </span>
+                    <span className="text-xs">
+                      <LocalizedText text={"PNG or JPG, up to 5 MB"} />
+                    </span>
                   </>
                 )}
               </button>
@@ -292,16 +347,28 @@ export function AddServiceForm({
               <Button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                className={cn(btn.md, btn.outline, "mt-3 w-full bg-white/70 hover:bg-white")}
+                className={cn(
+                  btn.md,
+                  btn.outline,
+                  "mt-3 w-full bg-white/70 hover:bg-white"
+                )}
               >
                 <ImagePlus aria-hidden className="size-4" />
-                {image ? "Replace image" : "Choose image"}
+                <LocalizedText
+                  text={image ? "Replace image" : "Choose image"}
+                />
               </Button>
               <p className="mt-2 text-xs text-ink-soft">
-                No image? We&apos;ll use a photo for the chosen category.
+                <LocalizedText
+                  text={
+                    "\r\n                No image? We&apos;ll use a photo for the chosen category.\r\n              "
+                  }
+                />
               </p>
             </div>
-            <AuthSubmit pending={pending}>Submit for approval</AuthSubmit>
+            <AuthSubmit pending={pending}>
+              <LocalizedText text={"Submit for approval"} />
+            </AuthSubmit>
           </div>
         </form>
       </BlurFade>

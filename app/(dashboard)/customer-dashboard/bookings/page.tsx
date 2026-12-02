@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -12,8 +13,11 @@ import { PageHeader } from "@/components/Dashboard/page-header"
 import { BookingsList } from "@/components/Dashboard/bookings-list"
 import { ApiError } from "@/components/Dashboard/api-error"
 import type { Booking } from "@/lib/dashboard-data"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "My Services — HomeFix" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "My Services — HomeFix" })
+}
 
 const Bookings = async () => {
   let bookings: Booking[]
@@ -47,7 +51,9 @@ const Bookings = async () => {
             )}
             asChild
           >
-            <Link href="/services">Book a service</Link>
+            <Link href="/services">
+              <LocalizedText text={"Book a service"} />
+            </Link>
           </Button>
         }
       />

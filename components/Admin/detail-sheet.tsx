@@ -1,5 +1,6 @@
 "use client"
 
+import { LocalizedText } from "@/components/i18n/localized-text"
 import {
   Sheet,
   SheetContent,
@@ -27,10 +28,12 @@ export function DetailSheet({
       >
         <SheetHeader className="border-b border-forest/10 p-5">
           <SheetTitle className="font-[family-name:var(--font-manrope)] text-lg font-extrabold tracking-tight text-forest">
-            {title}
+            <LocalizedText text={title} />
           </SheetTitle>
         </SheetHeader>
-        <div className="flex flex-col gap-5 overflow-y-auto p-5">{children}</div>
+        <div className="flex flex-col gap-5 overflow-y-auto p-5">
+          {children}
+        </div>
       </SheetContent>
     </Sheet>
   )
@@ -48,7 +51,9 @@ export function DetailRows({
           key={label}
           className="flex items-center justify-between gap-4 border-b border-forest/10 pb-3 last:border-b-0 last:pb-0"
         >
-          <dt className="shrink-0 text-ink-soft">{label}</dt>
+          <dt className="shrink-0 text-ink-soft">
+            <LocalizedText text={label} />
+          </dt>
           <dd className="min-w-0 text-right font-semibold break-words text-forest">
             {value}
           </dd>

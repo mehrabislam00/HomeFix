@@ -1,4 +1,5 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -114,7 +115,8 @@ export function RequestsList({
       />
 
       <p aria-live="polite" className="sr-only">
-        {visible.length} requests
+        {visible.length}
+        <LocalizedText text={" requests\n      "} />
       </p>
 
       <div className="mt-5 flex flex-col gap-3">

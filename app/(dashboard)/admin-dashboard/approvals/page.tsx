@@ -9,8 +9,11 @@ import {
   getAdminServices,
   updateAdminService,
 } from "@/lib/Action/admin-actions"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "Service Approval — HomeFix Admin" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "Service Approval — HomeFix Admin" })
+}
 
 const Approvals = async () => {
   let services: Awaited<ReturnType<typeof getAdminServices>>

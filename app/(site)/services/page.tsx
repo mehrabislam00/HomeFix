@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
 import type { Metadata } from "next"
 
 import { BlurFade } from "@/components/magic/blur-fade"
@@ -6,11 +7,14 @@ import { getAvailableServices } from "@/lib/Action/service-actions"
 import { serviceCategories } from "@/lib/services-data"
 import type { ServiceListing } from "@/lib/service-booking-data"
 import { ServicesBrowser } from "@/components/Services/services-browser"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = {
-  title: "Services — HomeFix",
-  description:
-    "Browse approved home repair services and book a verified technician.",
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({
+    title: "Services — HomeFix",
+    description:
+      "Browse approved home repair services and book a verified technician.",
+  })
 }
 
 export const dynamic = "force-dynamic"
@@ -60,12 +64,20 @@ const Services = async ({ searchParams }: { searchParams: SearchParams }) => {
 
       <div className="mx-auto max-w-[1440px] px-6 pt-10 pb-20 sm:px-10 sm:pt-14">
         <BlurFade>
-          <p className="text-sm font-semibold text-sage-deep">Services</p>
+          <p className="text-sm font-semibold text-sage-deep">
+            <LocalizedText text={"Services"} />
+          </p>
           <h1 className="mt-2 font-[family-name:var(--font-manrope)] text-4xl font-extrabold tracking-tight text-forest sm:text-5xl">
-            Find the right technician
+            <LocalizedText
+              text={"\n            Find the right technician\n          "}
+            />
           </h1>
           <p className="mt-3 max-w-2xl text-base text-ink-soft sm:text-lg">
-            Every listing below is reviewed and approved by the HomeFix team.
+            <LocalizedText
+              text={
+                "\n            Every listing below is reviewed and approved by the HomeFix team.\n          "
+              }
+            />
           </p>
         </BlurFade>
 

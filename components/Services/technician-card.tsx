@@ -1,11 +1,22 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 import { useEffect, useRef, useState } from "react"
-import { BadgeCheck, Check, Copy, MapPin, Phone, TriangleAlert, X } from "lucide-react"
+import {
+  BadgeCheck,
+  Check,
+  Copy,
+  MapPin,
+  Phone,
+  TriangleAlert,
+  X,
+} from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { btn } from "@/lib/button-styles"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 
 const initials = (name: string) =>
   name
@@ -32,6 +43,7 @@ export function TechnicianCard({
   area: string
   phone?: string
 }) {
+  const { locale, t } = useLanguage()
   const [revealed, setRevealed] = useState(false)
   const [notice, setNotice] = useState<{
     message: string
@@ -58,11 +70,15 @@ export function TechnicianCard({
   async function copyPhone() {
     if (!phone) return
     try {
-      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable")
+      if (!navigator.clipboard?.writeText)
+        throw new Error("Clipboard unavailable")
       await navigator.clipboard.writeText(phone)
       setNotice({ message: "Phone number copied!", status: "success" })
     } catch {
-      setNotice({ message: "Couldn’t copy. Select the number to copy it.", status: "error" })
+      setNotice({
+        message: "Couldn’t copy. Select the number to copy it.",
+        status: "error",
+      })
     }
   }
 
@@ -71,15 +87,21 @@ export function TechnicianCard({
   return (
     <div className="glass-card relative flex flex-col gap-4 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
       {/* Toast */}
-      <div aria-live="polite" className="pointer-events-none absolute right-4 bottom-full z-10 mb-3">
+      <div
+        aria-live="polite"
+        className="pointer-events-none absolute right-4 bottom-full z-10 mb-3"
+      >
         {notice && (
           <div className="flex animate-in items-center gap-2 rounded-xl border border-forest/10 bg-surface/95 px-3 py-2 text-sm text-forest shadow-lg backdrop-blur-md duration-200 fade-in-0 slide-in-from-bottom-1">
             {notice.status === "success" ? (
               <Check aria-hidden className="size-4 text-status-success-fg" />
             ) : (
-              <TriangleAlert aria-hidden className="size-4 text-status-amber-fg" />
+              <TriangleAlert
+                aria-hidden
+                className="size-4 text-status-amber-fg"
+              />
             )}
-            {notice.message}
+            <LocalizedText text={notice.message} />
           </div>
         )}
       </div>
@@ -98,10 +120,15 @@ export function TechnicianCard({
           />
         </span>
         <div className="min-w-0 leading-tight">
-          <p className="text-xs text-ink-soft">Your technician</p>
+          <p className="text-xs text-ink-soft">
+            <LocalizedText text={"Your technician"} />
+          </p>
           <p className="mt-1 flex items-center gap-1.5 font-[family-name:var(--font-manrope)] text-lg font-bold text-forest">
             <span className="truncate">{name}</span>
-            <BadgeCheck aria-label="Verified technician" className="size-4 shrink-0 text-sage" />
+            <BadgeCheck
+              aria-label={translateText(locale, "Verified technician")}
+              className="size-4 shrink-0 text-sage"
+            />
           </p>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-soft">
             <MapPin aria-hidden className="size-3.5" />
@@ -116,11 +143,11 @@ export function TechnicianCard({
           {/* Mobile: straight to the native dialer */}
           <a
             href={phoneHref}
-            aria-label={`Call ${name}`}
+            aria-label={t("services.callTechnician").replace("{name}", name)}
             className={cn(btn.md, contactStyle, slot, "md:hidden")}
           >
             <Phone aria-hidden className="size-4" />
-            Contact
+            <LocalizedText text={"\r\n            Contact\r\n          "} />
           </a>
 
           {/* Desktop: Contact → number (same footprint) */}
@@ -134,7 +161,7 @@ export function TechnicianCard({
                   ref={copyRef}
                   type="button"
                   onClick={copyPhone}
-                  aria-label={`Copy ${name}'s phone number: ${phone}`}
+                  aria-label={`${t("services.copyPhone").replace("{name}", name)}: ${phone}`}
                   className="group flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-forest tabular-nums transition-colors hover:bg-forest/10 focus-visible:outline-2 focus-visible:outline-sage"
                 >
                   <span className="truncate">{phone}</span>
@@ -146,7 +173,7 @@ export function TechnicianCard({
                 <button
                   type="button"
                   onClick={() => setRevealed(false)}
-                  aria-label="Hide phone number"
+                  aria-label={translateText(locale, "Hide phone number")}
                   className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-forest/10 hover:text-forest focus-visible:outline-2 focus-visible:outline-sage"
                 >
                   <X aria-hidden className="size-4" />
@@ -157,11 +184,17 @@ export function TechnicianCard({
                 ref={contactRef}
                 type="button"
                 onClick={() => setRevealed(true)}
-                aria-label={`Show ${name}'s phone number`}
-                className={cn(btn.md, contactStyle, "h-full w-full animate-in duration-200 fade-in-0 zoom-in-95")}
+                aria-label={t("services.showPhone").replace("{name}", name)}
+                className={cn(
+                  btn.md,
+                  contactStyle,
+                  "h-full w-full animate-in duration-200 fade-in-0 zoom-in-95"
+                )}
               >
                 <Phone aria-hidden className="size-4" />
-                Contact
+                <LocalizedText
+                  text={"\r\n                Contact\r\n              "}
+                />
               </button>
             )}
           </div>

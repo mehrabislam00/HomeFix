@@ -1,6 +1,8 @@
 "use client"
 
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 
 export type SegmentedItem = { key: string; label: string; count?: number }
 
@@ -16,10 +18,11 @@ export function SegmentedFilter({
   onChange: (key: string) => void
   label: string
 }) {
+  const { locale } = useLanguage()
   return (
     <div
       role="group"
-      aria-label={label}
+      aria-label={translateText(locale, label)}
       className="-mx-4 flex [scrollbar-width:none] gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:w-fit sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
     >
       <div className="liquid-glass relative flex gap-1 rounded-full p-1">
@@ -38,7 +41,7 @@ export function SegmentedFilter({
                   : "text-ink-soft hover:bg-forest/10 hover:text-forest"
               )}
             >
-              {text}
+              {translateText(locale, text)}
               {count !== undefined && (
                 <span className="ml-1.5 tabular-nums opacity-70">{count}</span>
               )}

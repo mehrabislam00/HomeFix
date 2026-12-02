@@ -10,6 +10,7 @@ import {
 } from "lucide-react"
 
 import { BlurFade } from "@/components/magic/blur-fade"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 type Benefit = { title: string; description: string; icon: LucideIcon }
 type Audience = { title: string; icon: LucideIcon; benefits: Benefit[] }
@@ -77,7 +78,7 @@ export function AudiencePanels() {
                     <Icon aria-hidden strokeWidth={1.75} className="size-6" />
                   </span>
                   <h2 className="font-[family-name:var(--font-manrope)] text-2xl font-extrabold tracking-tight text-forest">
-                    {title}
+                    <LocalizedText text={title} />
                   </h2>
                 </div>
 
@@ -94,10 +95,10 @@ export function AudiencePanels() {
                         </span>
                         <div className="min-w-0 pt-0.5">
                           <h3 className="font-[family-name:var(--font-manrope)] text-base font-bold tracking-tight text-forest">
-                            {bTitle}
+                            <LocalizedText text={bTitle} />
                           </h3>
                           <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">
-                            {description}
+                            <LocalizedText text={description} />
                           </p>
                         </div>
                       </li>

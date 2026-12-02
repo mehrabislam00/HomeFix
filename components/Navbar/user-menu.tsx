@@ -1,4 +1,5 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
@@ -20,6 +21,7 @@ import { dashboardHref } from "@/lib/dashboard-config"
 import { initialsOf } from "@/lib/dashboard-data"
 import { NOTIFICATIONS_UPDATED_EVENT } from "@/lib/notification-types"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/i18n/language-provider"
 
 const itemClass =
   "group flex h-11 w-full items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium text-ink transition-colors duration-200 hover:bg-forest/10 hover:text-forest focus-visible:bg-forest/10 focus-visible:outline-2 focus-visible:outline-sage"
@@ -46,6 +48,7 @@ function UserAvatar({
  * Popover; it also closes after navigating (open state is tied to the pathname it opened on).
  */
 export function UserMenu({ user }: { user: SessionUser }) {
+  const { t } = useLanguage()
   const pathname = usePathname()
   const [openedOn, setOpenedOn] = useState<string | null>(null)
   const [signingOut, setSigningOut] = useState(false)
@@ -95,13 +98,13 @@ export function UserMenu({ user }: { user: SessionUser }) {
       await revokeBackendSignOut()
       const { error } = await authClient.signOut()
       if (error) {
-        setSignOutError(error.message || "Unable to log out.")
+        setSignOutError(error.message || t("auth.logOutFailed"))
         return
       }
       setOpenedOn(null)
     } catch (error) {
       setSignOutError(
-        error instanceof Error ? error.message : "Unable to log out."
+        error instanceof Error ? error.message : t("auth.logOutFailed")
       )
     } finally {
       setSigningOut(false)
@@ -117,7 +120,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
       }}
     >
       <PopoverTrigger
-        aria-label="Open account menu"
+        aria-label={t("dashboard.openAccountMenu")}
         className={cn(
           "relative rounded-full transition-transform duration-150 outline-none active:scale-90 motion-reduce:active:scale-100",
           "focus-visible:ring-4 focus-visible:ring-sage/40",
@@ -145,7 +148,10 @@ export function UserMenu({ user }: { user: SessionUser }) {
 
         <div aria-hidden className="mx-2 h-px bg-forest/10" />
 
-        <nav aria-label="Account" className="mt-2 flex flex-col gap-0.5">
+        <nav
+          aria-label={t("dashboard.account")}
+          className="mt-2 flex flex-col gap-0.5"
+        >
           <Link
             href={dashboard}
             onClick={() => setOpenedOn(null)}
@@ -156,10 +162,10 @@ export function UserMenu({ user }: { user: SessionUser }) {
               strokeWidth={1.75}
               className="size-[18px] text-sage-deep transition-colors group-hover:text-forest"
             />
-            Dashboard
+            <LocalizedText text={"\n            Dashboard\n            "} />
             {unreadCount > 0 && (
               <span
-                aria-label={`${unreadCount} unread notifications`}
+                aria-label={`${unreadCount} ${t("dashboard.unread")} ${t("dashboard.notifications")}`}
                 className="ml-auto inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] leading-none font-bold text-white shadow-sm transition-[opacity,transform] duration-200 motion-reduce:transition-none"
               >
                 {unreadCount > 99 ? "99+" : unreadCount}
@@ -176,7 +182,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
               strokeWidth={1.75}
               className="size-[18px] text-sage-deep transition-colors group-hover:text-forest"
             />
-            My Profile
+            <LocalizedText text={"\n            My Profile\n          "} />
           </Link>
         </nav>
 
@@ -184,7 +190,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
 
         {signOutError && (
           <p role="alert" className="px-3 pb-2 text-xs text-status-rejected-fg">
-            {signOutError}
+            <LocalizedText text={signOutError} />
           </p>
         )}
         <div>
@@ -202,7 +208,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
               strokeWidth={1.75}
               className="size-[18px] text-ink-soft transition-colors group-hover:text-status-rejected-fg"
             />
-            {signingOut ? "Logging out..." : "Log out"}
+            {signingOut ? t("auth.loggingOut") : t("dashboard.signOutAction")}
           </button>
         </div>
       </PopoverContent>

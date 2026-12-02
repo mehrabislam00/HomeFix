@@ -1,10 +1,17 @@
+"use client"
+
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export default function ProfileLoading() {
+  const { locale } = useLanguage()
+
   return (
     <div
       role="status"
-      aria-label="Loading profile"
+      aria-label={translateText(locale, "Loading profile")}
       className="flex flex-col gap-6"
     >
       <div className="flex flex-col gap-3">
@@ -30,7 +37,9 @@ export default function ProfileLoading() {
           </div>
         </div>
       </div>
-      <span className="sr-only">Loading your profile...</span>
+      <span className="sr-only">
+        <LocalizedText text={"Loading your profile..."} />
+      </span>
     </div>
   )
 }

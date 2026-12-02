@@ -1,5 +1,6 @@
 import type { BookingStatus, PaymentStatus } from "@/lib/dashboard-data"
 import { cn } from "@/lib/utils"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 const tones = {
   blue: "bg-status-requested-bg text-status-requested-fg",
@@ -62,7 +63,7 @@ export function Pill({
         aria-hidden
         className="size-1.5 rounded-full bg-current opacity-80"
       />
-      {label}
+      <LocalizedText text={label} />
     </span>
   )
 }

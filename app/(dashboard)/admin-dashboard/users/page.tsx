@@ -11,8 +11,11 @@ import {
   getAdminTechnicians,
   getAdminUsers,
 } from "@/lib/Action/admin-actions"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "Manage Users — HomeFix Admin" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "Manage Users — HomeFix Admin" })
+}
 
 const Users = async () => {
   const [profileResult, usersResult, customersResult, techniciansResult] =

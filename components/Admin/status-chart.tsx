@@ -1,3 +1,7 @@
+"use client"
+
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 import { CalendarCheck } from "lucide-react"
 
 import { EmptyState } from "@/components/Dashboard/empty-state"
@@ -8,6 +12,7 @@ export function StatusChart({
 }: {
   data: { status: string; label: string; count: number }[]
 }) {
+  const { locale } = useLanguage()
   const max = Math.max(...data.map((d) => d.count), 0)
   const total = data.reduce((sum, d) => sum + d.count, 0)
 
@@ -26,7 +31,7 @@ export function StatusChart({
         />
       ) : (
         <ul
-          aria-label="Bookings by status"
+          aria-label={translateText(locale, "Bookings by status")}
           className="flex h-56 items-stretch gap-2 sm:gap-3"
         >
           {data.map(({ status, label, count }) => (
@@ -40,12 +45,14 @@ export function StatusChart({
               <div className="flex min-h-0 w-full flex-1 items-end">
                 <div
                   aria-hidden
-                  style={{ height: `${max ? Math.max((count / max) * 100, 3) : 3}%` }}
+                  style={{
+                    height: `${max ? Math.max((count / max) * 100, 3) : 3}%`,
+                  }}
                   className="w-full rounded-t-xl bg-gradient-to-b from-sage to-forest shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] transition-[height] duration-500 motion-reduce:transition-none"
                 />
               </div>
               <span className="w-full truncate text-center text-[11px] text-ink-soft">
-                {label}
+                {translateText(locale, label)}
               </span>
             </li>
           ))}

@@ -13,6 +13,14 @@
   }
 }
 
+html[lang="bn"] {
+  --font-manrope: var(--font-noto-bengali);
+}
+
+html[lang="bn"] body {
+  font-family: var(--font-noto-bengali), var(--font-inter), sans-serif;
+}
+
 /* ==========================================================================
    LIQUID GLASS  (HomeFix tint: ivory + sage, forest-tinted depth)
 

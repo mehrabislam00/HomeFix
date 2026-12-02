@@ -3,8 +3,12 @@ import { LoginForm } from "@/components/auth/login-form"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { authCompletionPath, safeReturnTo } from "@/lib/route-access"
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "Sign In — HomeFix" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "Sign In — HomeFix" })
+}
 
 const Login = async ({
   searchParams,
@@ -16,18 +20,18 @@ const Login = async ({
 
   return (
     <AuthShell
-      title="Welcome back"
-      description="Sign in to continue to your dashboard."
+      title="auth.welcomeBack"
+      description="auth.signInDescription"
       footer={
         <>
-          New to HomeFix?{" "}
+          <LocalizedText messageKey="auth.newToHomeFix" />{" "}
           <Link
             href={
               next ? `/register?next=${encodeURIComponent(next)}` : "/register"
             }
             className="font-semibold text-forest underline-offset-4 hover:underline"
           >
-            Create an account
+            <LocalizedText messageKey="auth.createAccount" />
           </Link>
         </>
       }

@@ -8,10 +8,7 @@ import { AuthError, AuthSubmit } from "@/components/auth/auth-submit"
 import { FormField } from "@/components/auth/form-field"
 import { GoogleAuth } from "@/components/auth/google-button"
 import { RolePicker } from "@/components/auth/role-picker"
-import {
-  type AuthResult,
-  type RegisterValues,
-} from "@/lib/auth-types"
+import { type AuthResult, type RegisterValues } from "@/lib/auth-types"
 import {
   email as validateEmail,
   password as validatePassword,
@@ -19,6 +16,7 @@ import {
   type FieldErrors,
 } from "@/lib/validation"
 import { authClient } from "@/lib/auth-client"
+import { useLanguage } from "@/components/i18n/language-provider"
 
 type Errors = FieldErrors<"name" | "email" | "password" | "confirm">
 
@@ -34,6 +32,7 @@ export function RegisterForm({
   redirectTo?: string
   initialRole?: RegisterValues["role"]
 }) {
+  const { t } = useLanguage()
   const router = useRouter()
   const [role, setRole] = useState<RegisterValues["role"]>(initialRole)
   const [errors, setErrors] = useState<Errors>({})
@@ -52,14 +51,14 @@ export function RegisterForm({
     const confirm = String(formdata.get("confirm") ?? "")
 
     const next: Errors = {
-      name: required("Full name")(values.name),
-      email: validateEmail(values.email),
-      password: validatePassword(values.password),
+      name: required(t("auth.fullName"), t)(values.name),
+      email: validateEmail(values.email, t),
+      password: validatePassword(values.password, t),
       confirm: confirm
         ? confirm === values.password
           ? ""
-          : "Passwords don't match."
-        : "Confirm your password.",
+          : t("auth.passwordsMismatch")
+        : t("auth.confirmPasswordRequired"),
     }
     setErrors(next)
     setFormError("")
@@ -80,7 +79,7 @@ export function RegisterForm({
         })
 
         result = error
-          ? { ok: false, error: error.message || "Unable to create your account." }
+          ? { ok: false, error: error.message || t("auth.createAccountFailed") }
           : { ok: true }
       }
 
@@ -93,9 +92,7 @@ export function RegisterForm({
       }
     } catch (error) {
       setFormError(
-        error instanceof Error
-          ? error.message
-          : "Unable to create your account."
+        error instanceof Error ? error.message : t("auth.createAccountFailed")
       )
     } finally {
       setPending(false)
@@ -108,7 +105,7 @@ export function RegisterForm({
         onGoogleSignIn={onGoogleSignIn}
         redirectTo={redirectTo}
         role={role}
-        note="Your selected account type will be used."
+        note={t("auth.selectedAccountType")}
       />
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
         <AuthError message={formError} />
@@ -120,43 +117,45 @@ export function RegisterForm({
           }}
         />
         <FormField
-          label="Full name"
+          label={t("auth.fullName")}
           name="name"
           icon={UserRound}
           autoComplete="name"
-          placeholder="Jane Doe"
+          placeholder={t("auth.namePlaceholder")}
           error={errors.name}
         />
         <FormField
-          label="Email"
+          label={t("auth.email")}
           name="email"
           type="email"
           icon={Mail}
           autoComplete="email"
-          placeholder="you@example.com"
+          placeholder={t("auth.emailPlaceholder")}
           error={errors.email}
         />
         <div className="grid gap-5 sm:grid-cols-2">
           <FormField
-            label="Password"
+            label={t("auth.password")}
             name="password"
             icon={Lock}
             revealable
             autoComplete="new-password"
-            placeholder="Min. 8 characters"
+            placeholder={t("auth.passwordMinPlaceholder")}
             error={errors.password}
           />
           <FormField
-            label="Confirm password"
+            label={t("auth.confirmPassword")}
             name="confirm"
             icon={Lock}
             revealable
             autoComplete="new-password"
-            placeholder="Repeat password"
+            placeholder={t("auth.repeatPasswordPlaceholder")}
             error={errors.confirm}
           />
         </div>
-        <AuthSubmit pending={pending}>Create Account</AuthSubmit>
+        <AuthSubmit pending={pending}>
+          {t("auth.createAccountButton")}
+        </AuthSubmit>
       </form>
     </div>
   )

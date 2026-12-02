@@ -9,11 +9,9 @@ import { FormField } from "@/components/auth/form-field"
 import { GoogleAuth } from "@/components/auth/google-button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
-import {
-  type AuthResult,
-  type LoginValues,
-} from "@/lib/auth-types"
+import { type AuthResult, type LoginValues } from "@/lib/auth-types"
 import { authClient } from "@/lib/auth-client"
+import { useLanguage } from "@/components/i18n/language-provider"
 import {
   email as validateEmail,
   password as validatePassword,
@@ -31,6 +29,7 @@ export function LoginForm({
   /** Where to go after a successful sign-in (use your role-based dashboard logic here). */
   redirectTo?: string
 }) {
+  const { t } = useLanguage()
   const router = useRouter()
   const [errors, setErrors] = useState<FieldErrors<keyof LoginValues>>({})
   const [formError, setFormError] = useState("")
@@ -46,8 +45,8 @@ export function LoginForm({
       rememberMe,
     }
     const next = {
-      email: validateEmail(values.email),
-      password: validatePassword(values.password),
+      email: validateEmail(values.email, t),
+      password: validatePassword(values.password, t),
     }
     setErrors(next)
     setFormError("")
@@ -68,13 +67,13 @@ export function LoginForm({
         })
 
         result = error
-          ? { ok: false, error: error.message || "Unable to sign in." }
+          ? { ok: false, error: error.message || t("auth.signInFailed") }
           : { ok: true }
       }
     } catch (error) {
       result = {
         ok: false,
-        error: error instanceof Error ? error.message : "Unable to sign in.",
+        error: error instanceof Error ? error.message : t("auth.signInFailed"),
       }
     } finally {
       setPending(false)
@@ -90,21 +89,21 @@ export function LoginForm({
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
         <AuthError message={formError} />
         <FormField
-          label="Email"
+          label={t("auth.email")}
           name="email"
           type="email"
           icon={Mail}
           autoComplete="email"
-          placeholder="you@example.com"
+          placeholder={t("auth.emailPlaceholder")}
           error={errors.email}
         />
         <FormField
-          label="Password"
+          label={t("auth.password")}
           name="password"
           icon={Lock}
           revealable
           autoComplete="current-password"
-          placeholder="Enter your password"
+          placeholder={t("auth.passwordPlaceholder")}
           error={errors.password}
         />
         <div className="flex items-center gap-2">
@@ -118,10 +117,10 @@ export function LoginForm({
             htmlFor="rememberMe"
             className="cursor-pointer text-sm text-ink-soft"
           >
-            Remember me
+            {t("auth.rememberMe")}
           </Label>
         </div>
-        <AuthSubmit pending={pending}>Sign In</AuthSubmit>
+        <AuthSubmit pending={pending}>{t("nav.signIn")}</AuthSubmit>
       </form>
     </div>
   )

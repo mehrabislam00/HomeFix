@@ -1,3 +1,5 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 import Link from "next/link"
 import {
   ArrowLeft,
@@ -9,7 +11,7 @@ import {
 
 import type { Booking } from "@/lib/dashboard-data"
 import { btn } from "@/lib/button-styles"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import { PaymentStatusRefresh } from "./payment-status-refresh"
 
 type PaymentResultState =
@@ -91,10 +93,10 @@ export function PaymentResultCard({
           <Icon aria-hidden className="size-7" strokeWidth={1.8} />
         </span>
         <h1 className="mt-4 font-[family-name:var(--font-manrope)] text-2xl font-extrabold tracking-tight text-forest sm:text-3xl">
-          {content[state].title}
+          <LocalizedText text={content[state].title} />
         </h1>
         <p className="mt-1 text-sm text-ink-soft">
-          {content[state].description}
+          <LocalizedText text={content[state].description} />
         </p>
 
         {(booking || transactionId) && (
@@ -102,13 +104,17 @@ export function PaymentResultCard({
             {booking && (
               <>
                 <div className="flex items-start justify-between gap-4">
-                  <dt className="text-ink-soft">Service</dt>
+                  <dt className="text-ink-soft">
+                    <LocalizedText text={"Service"} />
+                  </dt>
                   <dd className="text-right font-semibold text-forest">
                     {booking.serviceTitle}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-4">
-                  <dt className="text-ink-soft">Booking</dt>
+                  <dt className="text-ink-soft">
+                    <LocalizedText text={"Booking"} />
+                  </dt>
                   <dd className="max-w-[65%] text-right font-medium break-all text-ink">
                     {booking.id}
                   </dd>
@@ -117,7 +123,9 @@ export function PaymentResultCard({
             )}
             {transactionId && (
               <div className="flex items-start justify-between gap-4">
-                <dt className="text-ink-soft">Checkout session</dt>
+                <dt className="text-ink-soft">
+                  <LocalizedText text={"Checkout session"} />
+                </dt>
                 <dd className="max-w-[65%] text-right font-mono text-xs break-all text-ink">
                   {transactionId}
                 </dd>
@@ -125,7 +133,9 @@ export function PaymentResultCard({
             )}
             {state === "success" && booking?.paidAt && (
               <div className="flex items-start justify-between gap-4">
-                <dt className="text-ink-soft">Date</dt>
+                <dt className="text-ink-soft">
+                  <LocalizedText text={"Date"} />
+                </dt>
                 <dd className="text-right text-ink">
                   {new Intl.DateTimeFormat("en", {
                     dateStyle: "medium",
@@ -138,9 +148,13 @@ export function PaymentResultCard({
               <div className="flex items-center justify-between gap-4 border-t border-line/70 pt-3 font-semibold text-forest">
                 <dt className="flex items-center gap-2">
                   <ReceiptText aria-hidden className="size-4" />
-                  Amount paid
+                  <LocalizedText
+                    text={"\n                  Amount paid\n                "}
+                  />
                 </dt>
-                <dd className="text-lg">{formatBDT(amount)}</dd>
+                <dd className="text-lg">
+                  <LocalizedBDT amount={amount} />
+                </dd>
               </div>
             )}
           </dl>
@@ -148,14 +162,21 @@ export function PaymentResultCard({
 
         {state === "cancelled" && (
           <p className="mt-4 text-sm text-ink-soft">
-            You can return to My Services and try again when you’re ready.
+            <LocalizedText
+              text={
+                "\n            You can return to My Services and try again when you’re ready.\n          "
+              }
+            />
           </p>
         )}
         {state === "pending" && (
           <>
             <p className="mt-4 text-sm text-ink-soft">
-              Payment confirmation can take a moment. We’ll check for an update
-              automatically.
+              <LocalizedText
+                text={
+                  "\n              Payment confirmation can take a moment. We’ll check for an update\n              automatically.\n            "
+                }
+              />
             </p>
             {bookingId && (
               <div className="mt-4">
@@ -171,7 +192,9 @@ export function PaymentResultCard({
               href="/customer-dashboard/payments"
               className={cn(btn.md, btn.primary)}
             >
-              View payment history
+              <LocalizedText
+                text={"\n              View payment history\n            "}
+              />
             </Link>
           )}
           {(state === "cancelled" ||
@@ -181,7 +204,9 @@ export function PaymentResultCard({
               href="/customer-dashboard/bookings"
               className={cn(btn.md, btn.primary)}
             >
-              Return to My Services
+              <LocalizedText
+                text={"\n              Return to My Services\n            "}
+              />
             </Link>
           )}
           <Link
@@ -189,7 +214,9 @@ export function PaymentResultCard({
             className={cn(btn.md, btn.secondary)}
           >
             <ArrowLeft aria-hidden className="size-4" />
-            Back to dashboard
+            <LocalizedText
+              text={"\n            Back to dashboard\n          "}
+            />
           </Link>
         </div>
       </section>

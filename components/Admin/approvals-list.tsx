@@ -1,4 +1,6 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 
 import { useState } from "react"
 import Image from "next/image"
@@ -28,7 +30,9 @@ import type {
 } from "@/lib/admin-data"
 import { btn } from "@/lib/button-styles"
 import { initialsOf } from "@/lib/dashboard-data"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 
 const tabs = [
   { key: "pending", label: "Pending" },
@@ -58,6 +62,7 @@ export function ApprovalsList({
     values: Record<string, unknown>
   ) => Promise<ServiceDecisionResult>
 }) {
+  const { locale, t } = useLanguage()
   const [items, setItems] = useState(services)
   const [tab, setTab] = useState<string>("pending")
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -88,7 +93,11 @@ export function ApprovalsList({
           s.id === service.id ? { ...s, approval: decision } : s
         )
       )
-      setNotice(`"${service.title}" was ${decision}.`)
+      setNotice(
+        t("admin.serviceDecisionNotice")
+          .replace("{service}", service.title)
+          .replace("{decision}", translateText(locale, decision))
+      )
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to save that decision."
@@ -159,7 +168,9 @@ export function ApprovalsList({
         )
       )
       setEditingId(null)
-      setNotice(`"${editing.title}" was updated.`)
+      setNotice(
+        t("admin.serviceUpdatedNotice").replace("{service}", editing.title)
+      )
     } catch (saveError) {
       setError(
         saveError instanceof Error
@@ -172,7 +183,12 @@ export function ApprovalsList({
   }
 
   async function removeService(service: AdminService) {
-    if (!window.confirm(`Permanently delete "${service.title}"?`)) return
+    if (
+      !window.confirm(
+        t("admin.confirmDeleteService").replace("{name}", service.title)
+      )
+    )
+      return
     setBusyId(service.id)
     setError("")
     setNotice("")
@@ -183,7 +199,9 @@ export function ApprovalsList({
         return
       }
       setItems((current) => current.filter((item) => item.id !== service.id))
-      setNotice(`"${service.title}" was deleted.`)
+      setNotice(
+        t("admin.serviceDeletedNotice").replace("{service}", service.title)
+      )
     } catch (deleteError) {
       setError(
         deleteError instanceof Error
@@ -273,7 +291,7 @@ export function ApprovalsList({
                   <div className="flex min-w-0 flex-1 flex-col gap-3 p-5 sm:p-6">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="text-xs font-semibold text-sage-deep">
-                        {service.category}
+                        <LocalizedText text={service.category} />
                       </span>
                       <ServiceApprovalBadge status={service.approval} />
                     </div>
@@ -298,18 +316,27 @@ export function ApprovalsList({
                       </span>
                       <span>
                         <strong className="font-semibold text-ink">
-                          {formatBDT(service.price)}
+                          <LocalizedBDT amount={service.price} />
                         </strong>{" "}
-                        /visit
+                        <LocalizedText
+                          text={
+                            "\n                        /visit\n                      "
+                          }
+                        />
                       </span>
                       {service.bookingCount !== undefined && (
-                        <span>{service.bookingCount} bookings</span>
+                        <span>
+                          {service.bookingCount}
+                          <LocalizedText text={" bookings"} />
+                        </span>
                       )}
                       <span className="flex items-center gap-1.5">
                         <Clock aria-hidden className="size-3.5" />
-                        {service.submittedAt
-                          ? `Submitted ${format(parseISO(service.submittedAt), "MMM d, yyyy")}`
-                          : "Submission date unavailable"}
+                        {service.submittedAt ? (
+                          `Submitted ${format(parseISO(service.submittedAt), "MMM d, yyyy")}`
+                        ) : (
+                          <LocalizedText text="Submission date unavailable" />
+                        )}
                       </span>
                     </div>
                     <div className="mt-auto flex flex-wrap gap-2 border-t border-forest/10 pt-4">
@@ -326,7 +353,11 @@ export function ApprovalsList({
                             )}
                           >
                             <X aria-hidden className="size-4" />
-                            Reject
+                            <LocalizedText
+                              text={
+                                "\n                            Reject\n                          "
+                              }
+                            />
                           </Button>
                           <Button
                             type="button"
@@ -342,7 +373,11 @@ export function ApprovalsList({
                             ) : (
                               <Check aria-hidden className="size-4" />
                             )}
-                            Approve
+                            <LocalizedText
+                              text={
+                                "\n                            Approve\n                          "
+                              }
+                            />
                           </Button>
                         </>
                       )}
@@ -360,7 +395,11 @@ export function ApprovalsList({
                         ) : (
                           <Pencil aria-hidden className="size-4" />
                         )}
-                        Edit
+                        <LocalizedText
+                          text={
+                            "\n                        Edit\n                      "
+                          }
+                        />
                       </Button>
                       <Button
                         type="button"
@@ -373,7 +412,11 @@ export function ApprovalsList({
                         )}
                       >
                         <Trash2 aria-hidden className="size-4" />
-                        Delete
+                        <LocalizedText
+                          text={
+                            "\n                        Delete\n                      "
+                          }
+                        />
                       </Button>
                     </div>
                     {editingId === service.id && (
@@ -385,7 +428,11 @@ export function ApprovalsList({
                         }}
                       >
                         <label className="text-xs font-medium text-ink-soft">
-                          Title
+                          <LocalizedText
+                            text={
+                              "\n                          Title\n                          "
+                            }
+                          />
                           <input
                             name="title"
                             defaultValue={service.title}
@@ -394,7 +441,11 @@ export function ApprovalsList({
                           />
                         </label>
                         <label className="text-xs font-medium text-ink-soft">
-                          Category
+                          <LocalizedText
+                            text={
+                              "\n                          Category\n                          "
+                            }
+                          />
                           <input
                             name="category"
                             defaultValue={service.category}
@@ -403,7 +454,11 @@ export function ApprovalsList({
                           />
                         </label>
                         <label className="text-xs font-medium text-ink-soft">
-                          Price (BDT)
+                          <LocalizedText
+                            text={
+                              "\n                          Price (BDT)\n                          "
+                            }
+                          />
                           <input
                             name="price"
                             type="number"
@@ -415,19 +470,33 @@ export function ApprovalsList({
                           />
                         </label>
                         <label className="text-xs font-medium text-ink-soft">
-                          Approval
+                          <LocalizedText
+                            text={
+                              "\n                          Approval\n                          "
+                            }
+                          />
                           <select
                             name="approvalStatus"
                             defaultValue={service.approval}
                             className="mt-1 h-10 w-full rounded-xl border border-forest/15 bg-white px-3 text-sm text-ink"
                           >
-                            <option value="pending">Pending</option>
-                            <option value="approved">Approved</option>
-                            <option value="rejected">Rejected</option>
+                            <option value="pending">
+                              <LocalizedText text={"Pending"} />
+                            </option>
+                            <option value="approved">
+                              <LocalizedText text={"Approved"} />
+                            </option>
+                            <option value="rejected">
+                              <LocalizedText text={"Rejected"} />
+                            </option>
                           </select>
                         </label>
                         <label className="text-xs font-medium text-ink-soft">
-                          Duration
+                          <LocalizedText
+                            text={
+                              "\n                          Duration\n                          "
+                            }
+                          />
                           <input
                             name="estimatedDuration"
                             defaultValue={service.estimatedDuration ?? ""}
@@ -435,7 +504,11 @@ export function ApprovalsList({
                           />
                         </label>
                         <label className="text-xs font-medium text-ink-soft">
-                          Service mode
+                          <LocalizedText
+                            text={
+                              "\n                          Service mode\n                          "
+                            }
+                          />
                           <input
                             name="serviceMode"
                             defaultValue={service.serviceMode ?? ""}
@@ -443,7 +516,11 @@ export function ApprovalsList({
                           />
                         </label>
                         <label className="text-xs font-medium text-ink-soft sm:col-span-2">
-                          Service area
+                          <LocalizedText
+                            text={
+                              "\n                          Service area\n                          "
+                            }
+                          />
                           <input
                             name="serviceArea"
                             defaultValue={service.serviceArea ?? ""}
@@ -451,7 +528,11 @@ export function ApprovalsList({
                           />
                         </label>
                         <label className="text-xs font-medium text-ink-soft sm:col-span-2">
-                          Image URL
+                          <LocalizedText
+                            text={
+                              "\n                          Image URL\n                          "
+                            }
+                          />
                           <input
                             name="image"
                             defaultValue={
@@ -463,7 +544,11 @@ export function ApprovalsList({
                           />
                         </label>
                         <label className="text-xs font-medium text-ink-soft sm:col-span-2">
-                          Description
+                          <LocalizedText
+                            text={
+                              "\n                          Description\n                          "
+                            }
+                          />
                           <textarea
                             name="description"
                             defaultValue={service.description}
@@ -477,7 +562,11 @@ export function ApprovalsList({
                             type="checkbox"
                             defaultChecked={service.available}
                           />
-                          Available for customer bookings
+                          <LocalizedText
+                            text={
+                              "\n                          Available for customer bookings\n                        "
+                            }
+                          />
                         </label>
                         <div className="flex gap-2 sm:col-span-2">
                           <Button
@@ -491,7 +580,11 @@ export function ApprovalsList({
                                 className="size-4 animate-spin"
                               />
                             ) : null}
-                            Save service
+                            <LocalizedText
+                              text={
+                                "\n                            Save service\n                          "
+                              }
+                            />
                           </Button>
                           <Button
                             type="button"
@@ -499,7 +592,11 @@ export function ApprovalsList({
                             onClick={() => setEditingId(null)}
                             className={cn(btn.md, btn.outline)}
                           >
-                            Cancel
+                            <LocalizedText
+                              text={
+                                "\n                            Cancel\n                          "
+                              }
+                            />
                           </Button>
                         </div>
                       </form>

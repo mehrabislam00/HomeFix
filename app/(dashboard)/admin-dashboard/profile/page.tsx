@@ -5,8 +5,11 @@ import { PageHeader } from "@/components/Dashboard/page-header"
 import { ProfileCard } from "@/components/Dashboard/profile-card"
 import { ProfileForm } from "@/components/Dashboard/profile-form"
 import { getAdminProfile, updateAdminProfile } from "@/lib/Action/admin-actions"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "Profile — HomeFix Admin" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "Profile — HomeFix Admin" })
+}
 
 const Profile = async () => {
   const result = await getAdminProfile()
@@ -15,7 +18,10 @@ const Profile = async () => {
   }
 
   const header = (
-    <PageHeader title="Profile" description="Manage your personal information." />
+    <PageHeader
+      title="Profile"
+      description="Manage your personal information."
+    />
   )
 
   if (!result.ok) {

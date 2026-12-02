@@ -1,3 +1,5 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { format, parseISO } from "date-fns"
@@ -8,10 +10,13 @@ import { PageHeader } from "@/components/Dashboard/page-header"
 import { Button } from "@/components/ui/button"
 import { getCustomerBooking } from "@/lib/Action/booking-actions"
 import { btn } from "@/lib/button-styles"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import type { Booking } from "@/lib/dashboard-data"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "Booking details — HomeFix" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "Booking details — HomeFix" })
+}
 
 function formatJobTime(value?: string) {
   return value ? format(parseISO(value), "PPpp") : "Not recorded"
@@ -50,7 +55,9 @@ export default async function CustomerBookingDetails({
         description="Review your service request and its latest status."
         action={
           <Button className={cn(btn.md, btn.outline)} asChild>
-            <Link href="/customer-dashboard/bookings">Back to bookings</Link>
+            <Link href="/customer-dashboard/bookings">
+              <LocalizedText text={"Back to bookings"} />
+            </Link>
           </Button>
         }
       />
@@ -58,31 +65,41 @@ export default async function CustomerBookingDetails({
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="glass-card relative rounded-[1.75rem] p-5 sm:p-7">
           <h2 className="font-[family-name:var(--font-manrope)] text-lg font-bold text-forest">
-            Booked service
+            <LocalizedText text={"\n            Booked service\n          "} />
           </h2>
           <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="font-semibold text-forest">Service</dt>
+              <dt className="font-semibold text-forest">
+                <LocalizedText text={"Service"} />
+              </dt>
               <dd className="mt-1 text-ink-soft">{booking.serviceTitle}</dd>
             </div>
             <div>
-              <dt className="font-semibold text-forest">Category</dt>
+              <dt className="font-semibold text-forest">
+                <LocalizedText text={"Category"} />
+              </dt>
               <dd className="mt-1 text-ink-soft">
                 {booking.serviceCategory || "Not provided"}
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="font-semibold text-forest">Description</dt>
+              <dt className="font-semibold text-forest">
+                <LocalizedText text={"Description"} />
+              </dt>
               <dd className="mt-1 whitespace-pre-wrap text-ink-soft">
                 {booking.serviceDescription || "Not available for this booking"}
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-forest">Technician</dt>
+              <dt className="font-semibold text-forest">
+                <LocalizedText text={"Technician"} />
+              </dt>
               <dd className="mt-1 text-ink-soft">{booking.technician}</dd>
             </div>
             <div>
-              <dt className="font-semibold text-forest">Technician contact</dt>
+              <dt className="font-semibold text-forest">
+                <LocalizedText text={"Technician contact"} />
+              </dt>
               <dd className="mt-1 text-ink-soft">
                 {booking.technicianPhone ||
                   booking.technicianEmail ||
@@ -90,16 +107,20 @@ export default async function CustomerBookingDetails({
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-forest">Booked price</dt>
+              <dt className="font-semibold text-forest">
+                <LocalizedText text={"Booked price"} />
+              </dt>
               <dd className="mt-1 text-ink-soft">
-                {formatBDT(booking.estimate)}
+                <LocalizedBDT amount={booking.estimate} />
               </dd>
             </div>
             {booking.finalAmount !== undefined && (
               <div>
-                <dt className="font-semibold text-forest">Final amount</dt>
+                <dt className="font-semibold text-forest">
+                  <LocalizedText text={"Final amount"} />
+                </dt>
                 <dd className="mt-1 text-ink-soft">
-                  {formatBDT(booking.finalAmount)}
+                  <LocalizedBDT amount={booking.finalAmount} />
                 </dd>
               </div>
             )}
@@ -107,7 +128,9 @@ export default async function CustomerBookingDetails({
           {booking.serviceId && (
             <Button className={cn(btn.md, btn.outline, "mt-5")} asChild>
               <Link href={`/services/${encodeURIComponent(booking.serviceId)}`}>
-                View service
+                <LocalizedText
+                  text={"\n                View service\n              "}
+                />
               </Link>
             </Button>
           )}
@@ -115,41 +138,55 @@ export default async function CustomerBookingDetails({
 
         <section className="glass-card relative rounded-[1.75rem] p-5 sm:p-7">
           <h2 className="font-[family-name:var(--font-manrope)] text-lg font-bold text-forest">
-            Request information
+            <LocalizedText
+              text={"\n            Request information\n          "}
+            />
           </h2>
           <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="font-semibold text-forest">Service address</dt>
+              <dt className="font-semibold text-forest">
+                <LocalizedText text={"Service address"} />
+              </dt>
               <dd className="mt-1 text-ink-soft">
                 {booking.address || "Not provided"}
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-forest">Phone number</dt>
+              <dt className="font-semibold text-forest">
+                <LocalizedText text={"Phone number"} />
+              </dt>
               <dd className="mt-1 text-ink-soft">
                 {booking.phone || "Not provided"}
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-forest">Requested date</dt>
+              <dt className="font-semibold text-forest">
+                <LocalizedText text={"Requested date"} />
+              </dt>
               <dd className="mt-1 text-ink-soft">
                 {formatRequestedDate(booking.date)}
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-forest">Job started</dt>
+              <dt className="font-semibold text-forest">
+                <LocalizedText text={"Job started"} />
+              </dt>
               <dd className="mt-1 text-ink-soft">
                 {formatJobTime(booking.jobStartedAt)}
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-forest">Job completed</dt>
+              <dt className="font-semibold text-forest">
+                <LocalizedText text={"Job completed"} />
+              </dt>
               <dd className="mt-1 text-ink-soft">
                 {formatJobTime(booking.jobCompletedAt)}
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="font-semibold text-forest">Problem description</dt>
+              <dt className="font-semibold text-forest">
+                <LocalizedText text={"Problem description"} />
+              </dt>
               <dd className="mt-1 whitespace-pre-wrap text-ink-soft">
                 {booking.notes || "No additional details provided"}
               </dd>

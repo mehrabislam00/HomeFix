@@ -8,9 +8,15 @@ import {
   type DayButton,
   type Locale,
 } from "react-day-picker"
+import { bn, enUS } from "date-fns/locale"
 
 import { Button, buttonVariants } from "@/components/ui/button"
-import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from "lucide-react"
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronDownIcon,
+} from "lucide-react"
+import { useLanguage } from "@/components/i18n/language-provider"
 
 function Calendar({
   className,
@@ -18,13 +24,15 @@ function Calendar({
   showOutsideDays = true,
   captionLayout = "label",
   buttonVariant = "ghost",
-  locale,
+  locale: localeOverride,
   formatters,
   components,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
 }) {
+  const { locale: appLocale } = useLanguage()
+  const locale = localeOverride ?? (appLocale === "bn" ? bn : enUS)
   const defaultClassNames = getDefaultClassNames()
 
   return (
@@ -153,7 +161,10 @@ function Calendar({
 
           if (orientation === "right") {
             return (
-              <ChevronRightIcon className={cn("size-4", className)} {...props} />
+              <ChevronRightIcon
+                className={cn("size-4", className)}
+                {...props}
+              />
             )
           }
 

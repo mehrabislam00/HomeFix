@@ -8,9 +8,12 @@ import {
 } from "@/lib/Action/booking-actions"
 import { RequestsList } from "@/components/Technician/requests-list"
 import type { JobRequest } from "@/lib/technician-data"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = {
-  title: "Manage Requests — HomeFix Technician",
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({
+    title: "Manage Requests — HomeFix Technician",
+  })
 }
 
 const Requests = async () => {

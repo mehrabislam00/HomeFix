@@ -3,8 +3,11 @@ import type { Metadata } from "next"
 import { PageHeader } from "@/components/Dashboard/page-header"
 import { AddServiceForm } from "@/components/Technician/add-service-form"
 import { createTechnicianService } from "@/lib/Action/service-actions"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "Add Service — HomeFix Technician" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "Add Service — HomeFix Technician" })
+}
 
 const AddService = () => (
   <div className="flex flex-col gap-6">

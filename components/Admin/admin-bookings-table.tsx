@@ -1,4 +1,6 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 
 import { useState } from "react"
 import { format, parseISO } from "date-fns"
@@ -16,7 +18,7 @@ import {
 } from "@/lib/admin-data"
 import { getAdminBooking } from "@/lib/Action/admin-actions"
 import { btn } from "@/lib/button-styles"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { DetailRows, DetailSheet } from "./detail-sheet"
 import { rowClass, tdClass, thClass, TableCard } from "./table-card"
@@ -175,35 +177,52 @@ export function AdminBookingsTable({
         }
       >
         <p aria-live="polite" className="sr-only">
-          {visible.length} bookings
+          {visible.length}
+          <LocalizedText text={" bookings\n        "} />
         </p>
         {visible.length ? (
           <table className="w-full min-w-[960px] border-collapse">
             <thead className="bg-pale-sage/60">
               <tr>
                 <th scope="col" className={thClass}>
-                  Booking
+                  <LocalizedText
+                    text={"\n                  Booking\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Customer
+                  <LocalizedText
+                    text={"\n                  Customer\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Technician
+                  <LocalizedText
+                    text={"\n                  Technician\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Date
+                  <LocalizedText
+                    text={"\n                  Date\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Amount
+                  <LocalizedText
+                    text={"\n                  Amount\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Status
+                  <LocalizedText
+                    text={"\n                  Status\n                "}
+                  />
                 </th>
                 <th scope="col" className={thClass}>
-                  Payment
+                  <LocalizedText
+                    text={"\n                  Payment\n                "}
+                  />
                 </th>
                 <th scope="col" className={cn(thClass, "text-right")}>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">
+                    <LocalizedText text={"Actions"} />
+                  </span>
                 </th>
               </tr>
             </thead>
@@ -227,7 +246,7 @@ export function AdminBookingsTable({
                       "font-semibold text-forest tabular-nums"
                     )}
                   >
-                    {formatBDT(b.amount)}
+                    <LocalizedBDT amount={b.amount} />
                   </td>
                   <td className={tdClass}>
                     <BookingStatusBadge status={b.status} />
@@ -243,7 +262,11 @@ export function AdminBookingsTable({
                       className="inline-flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-ink-soft transition-colors hover:bg-forest/10 hover:text-forest focus-visible:outline-2 focus-visible:outline-sage"
                     >
                       <Eye aria-hidden className="size-4" />
-                      View
+                      <LocalizedText
+                        text={
+                          "\n                      View\n                    "
+                        }
+                      />
                     </button>
                   </td>
                 </tr>
@@ -269,7 +292,7 @@ export function AdminBookingsTable({
         {selected && (
           <>
             <p aria-live="polite" className="sr-only">
-              {busy ? "Saving booking changes" : ""}
+              {busy ? <LocalizedText text="Saving booking changes" /> : ""}
             </p>
             <p className="font-[family-name:var(--font-manrope)] text-lg font-extrabold text-forest">
               {selected.serviceTitle}
@@ -279,7 +302,10 @@ export function AdminBookingsTable({
                 { label: "Customer", value: selected.customer },
                 { label: "Technician", value: selected.technician },
                 { label: "Date", value: formatDate(selected.date) },
-                { label: "Amount", value: formatBDT(selected.amount) },
+                {
+                  label: "Amount",
+                  value: <LocalizedBDT amount={selected.amount} />,
+                },
                 {
                   label: "Status",
                   value: <BookingStatusBadge status={selected.status} />,
@@ -296,7 +322,9 @@ export function AdminBookingsTable({
               onSubmit={saveBooking}
             >
               <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
-                Status
+                <LocalizedText
+                  text={"\n                Status\n                "}
+                />
                 <select
                   name="status"
                   defaultValue={selected.status}
@@ -310,7 +338,9 @@ export function AdminBookingsTable({
                 </select>
               </label>
               <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
-                Preferred date
+                <LocalizedText
+                  text={"\n                Preferred date\n                "}
+                />
                 <input
                   name="date"
                   type="date"
@@ -319,7 +349,11 @@ export function AdminBookingsTable({
                 />
               </label>
               <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
-                Final amount (BDT)
+                <LocalizedText
+                  text={
+                    "\n                Final amount (BDT)\n                "
+                  }
+                />
                 <input
                   name="finalAmount"
                   type="number"
@@ -330,7 +364,9 @@ export function AdminBookingsTable({
                 />
               </label>
               <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
-                Customer phone
+                <LocalizedText
+                  text={"\n                Customer phone\n                "}
+                />
                 <input
                   name="customerPhone"
                   defaultValue={selected.customerPhone ?? ""}
@@ -338,7 +374,9 @@ export function AdminBookingsTable({
                 />
               </label>
               <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
-                Address
+                <LocalizedText
+                  text={"\n                Address\n                "}
+                />
                 <input
                   name="address"
                   defaultValue={selected.address ?? ""}
@@ -346,7 +384,11 @@ export function AdminBookingsTable({
                 />
               </label>
               <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
-                Problem description
+                <LocalizedText
+                  text={
+                    "\n                Problem description\n                "
+                  }
+                />
                 <textarea
                   name="problemDescription"
                   defaultValue={selected.problemDescription ?? ""}
@@ -360,7 +402,7 @@ export function AdminBookingsTable({
               )}
               {notice && (
                 <p role="status" className="text-sm text-status-success-fg">
-                  {notice}
+                  <LocalizedText text={notice} />
                 </p>
               )}
               <Button
@@ -371,7 +413,9 @@ export function AdminBookingsTable({
                 {busy && (
                   <Loader2 aria-hidden className="size-4 animate-spin" />
                 )}
-                Save booking
+                <LocalizedText
+                  text={"\n                Save booking\n              "}
+                />
               </Button>
             </form>
           </>

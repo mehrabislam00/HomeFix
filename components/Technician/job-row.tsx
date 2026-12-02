@@ -1,4 +1,6 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 
 import { useState } from "react"
 import Image from "next/image"
@@ -14,7 +16,9 @@ import { Button } from "@/components/ui/button"
 import type { BookingStatus } from "@/lib/dashboard-data"
 import { btn } from "@/lib/button-styles"
 import type { JobAction, JobRequest } from "@/lib/technician-data"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 
 const actionsFor: Record<
   BookingStatus,
@@ -49,9 +53,10 @@ export function JobRow({
   onAction?: (job: JobRequest, action: JobAction, finalAmount?: number) => void
   busy?: boolean
 }) {
+  const { locale } = useLanguage()
   const when = job.date
     ? format(parseISO(job.date), "MMM d, yyyy")
-    : "Date not provided"
+    : translateText(locale, "Date not provided")
   const amount = job.finalAmount ?? job.estimate
   const [finalAmount, setFinalAmount] = useState("")
   const [amountError, setAmountError] = useState("")
@@ -128,7 +133,9 @@ export function JobRow({
                   {job.customerPhone}
                 </a>
               ) : (
-                <span>Phone not provided</span>
+                <span>
+                  <LocalizedText text={"Phone not provided"} />
+                </span>
               )}
             </p>
             <p className="flex items-center gap-1.5">
@@ -141,7 +148,8 @@ export function JobRow({
             </p>
             {job.notes && (
               <p className="text-xs text-ink-muted sm:col-span-2">
-                Note: {job.notes}
+                <LocalizedText text={"\n                Note: "} />
+                {job.notes}
               </p>
             )}
           </div>
@@ -153,9 +161,13 @@ export function JobRow({
       ) : (
         <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:items-end">
           <p className="text-sm text-ink-soft">
-            {job.finalAmount ? "Final" : "Estimate"}{" "}
+            {job.finalAmount ? (
+              <LocalizedText text="Final" />
+            ) : (
+              <LocalizedText text="Estimate" />
+            )}{" "}
             <strong className="font-[family-name:var(--font-manrope)] text-lg font-extrabold text-forest tabular-nums">
-              {formatBDT(amount)}
+              <LocalizedBDT amount={amount} />
             </strong>
           </p>
           {showDetails && (
@@ -169,7 +181,9 @@ export function JobRow({
             >
               <Link href={`/technician-dashboard/requests/${job.id}`}>
                 <Eye aria-hidden className="size-4" />
-                Booking details
+                <LocalizedText
+                  text={"\n                Booking details\n              "}
+                />
               </Link>
             </Button>
           )}
@@ -177,7 +191,11 @@ export function JobRow({
             <div className="flex flex-wrap gap-2">
               {job.status === "in_progress" && (
                 <label className="flex items-center gap-2 text-xs font-medium text-ink-soft">
-                  Final amount (optional)
+                  <LocalizedText
+                    text={
+                      "\n                  Final amount (optional)\n                  "
+                    }
+                  />
                   <input
                     type="number"
                     min="1"
@@ -204,7 +222,11 @@ export function JobRow({
                       : "border border-white/80 bg-white/70 text-forest shadow-[inset_0_1px_0_rgb(255_255_255/0.9)] hover:bg-status-rejected-bg hover:text-status-rejected-fg"
                   )}
                 >
-                  {busy ? "Updating..." : label}
+                  {busy ? (
+                    <LocalizedText text="Updating..." />
+                  ) : (
+                    <LocalizedText text={label} />
+                  )}
                 </Button>
               ))}
             </div>
@@ -214,7 +236,7 @@ export function JobRow({
               role="alert"
               className="text-xs font-medium text-status-rejected-fg"
             >
-              {amountError}
+              <LocalizedText text={amountError} />
             </p>
           )}
         </div>

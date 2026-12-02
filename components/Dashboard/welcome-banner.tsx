@@ -1,3 +1,7 @@
+"use client"
+
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { useLanguage } from "@/components/i18n/language-provider"
 import Link from "next/link"
 import { Search } from "lucide-react"
 
@@ -8,17 +12,23 @@ import { cn } from "@/lib/utils"
 
 export function WelcomeBanner({
   firstName,
-  dateLabel,
+  date,
   subtitle = "Here's what's happening with your home services.",
   action,
 }: {
   firstName: string
-  dateLabel: string
+  date: Date
   /** Line under the heading. */
   subtitle?: string
   /** Replaces the default "Book a service" button (customer dashboard). */
   action?: React.ReactNode
 }) {
+  const { locale } = useLanguage()
+  const dateLabel = new Intl.DateTimeFormat(
+    locale === "bn" ? "bn-BD" : "en-US",
+    { weekday: "long", month: "long", day: "numeric" }
+  ).format(date)
+
   return (
     <BlurFade y={16}>
       <section className="relative flex flex-col gap-6 overflow-hidden rounded-[2rem] border border-white/10 bg-forest px-6 py-8 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_30px_70px_-36px_rgb(38_58_50/0.6)] sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-10">
@@ -34,10 +44,11 @@ export function WelcomeBanner({
             {dateLabel}
           </p>
           <h1 className="mt-4 font-[family-name:var(--font-manrope)] text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Welcome back, {firstName}!
+            <LocalizedText text={"\r\n            Welcome back, "} />
+            {firstName}!
           </h1>
           <p className="mt-2 text-base text-white/75">
-            {subtitle}
+            <LocalizedText text={subtitle} />
           </p>
         </div>
 
@@ -51,7 +62,9 @@ export function WelcomeBanner({
           >
             <Link href="/services">
               <Search aria-hidden className="size-4" />
-              Book a service
+              <LocalizedText
+                text={"\r\n              Book a service\r\n            "}
+              />
             </Link>
           </Button>
         )}

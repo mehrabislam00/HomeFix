@@ -1,4 +1,5 @@
 import { BlurFade } from "@/components/magic/blur-fade"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 export function PageHeader({
   title,
@@ -17,11 +18,11 @@ export function PageHeader({
           className="mb-3 block h-1 w-10 rounded-full bg-sage"
         />
         <h1 className="font-[family-name:var(--font-manrope)] text-3xl font-extrabold tracking-tight text-forest sm:text-4xl">
-          {title}
+          <LocalizedText text={title} />
         </h1>
         {description && (
           <p className="mt-2 max-w-2xl text-base text-ink-soft">
-            {description}
+            <LocalizedText text={description} />
           </p>
         )}
       </div>

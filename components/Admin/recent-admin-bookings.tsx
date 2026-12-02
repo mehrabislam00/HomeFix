@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
 import { format, parseISO } from "date-fns"
 import { CalendarCheck } from "lucide-react"
 
@@ -36,9 +37,11 @@ export function RecentAdminBookings({
                 </p>
                 <p className="mt-0.5 truncate text-xs text-ink-soft">
                   {booking.customer} ·{" "}
-                  {booking.date
-                    ? format(parseISO(booking.date), "MMM d, yyyy")
-                    : "Date not set"}
+                  {booking.date ? (
+                    format(parseISO(booking.date), "MMM d, yyyy")
+                  ) : (
+                    <LocalizedText text="Date not set" />
+                  )}
                 </p>
               </div>
               <BookingStatusBadge

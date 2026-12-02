@@ -8,6 +8,8 @@ import { LayoutGrid, Menu } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 
 import { LiquidGlass } from "@/components/liquid-glass"
+import { LanguageSwitcher } from "@/components/i18n/language-switcher"
+import { useLanguage } from "@/components/i18n/language-provider"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -26,10 +28,10 @@ import logo from "@/assets/Logo.png"
 import { UserMenu } from "./user-menu"
 
 const links = [
-  { label: "Home", href: "/" },
-  { label: "Services", href: "/services" },
-  { label: "About", href: "/about" },
-]
+  { label: "nav.home", href: "/" },
+  { label: "nav.services", href: "/services" },
+  { label: "nav.about", href: "/about" },
+] as const
 
 /** Home only matches "/", other links also match their sub-routes (e.g. /services/ac-repair). */
 const isActive = (pathname: string, href: string) =>
@@ -41,6 +43,7 @@ const useIsoLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect
 
 export function Navbar() {
+  const { t } = useLanguage()
   const pathname = usePathname()
   const { data: session, isPending } = authClient.useSession()
   const user: SessionUser | null = session
@@ -98,11 +101,11 @@ export function Navbar() {
           radius={28}
           className="liquid-glass relative mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-3 sm:h-20 sm:px-6"
         >
-          <nav className="contents" aria-label="Main">
+          <nav className="contents" aria-label={t("nav.main")}>
             {/* Logo only */}
             <Link
               href="/"
-              aria-label="HomeFix home"
+              aria-label={t("nav.homeLabel")}
               className="flex shrink-0 items-center"
             >
               <Image
@@ -159,7 +162,7 @@ export function Navbar() {
                           : "text-ink-soft hover:bg-forest/10 hover:text-forest hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]"
                       )}
                     >
-                      {label}
+                      {t(label)}
                     </Link>
                   </li>
                 )
@@ -168,9 +171,10 @@ export function Navbar() {
 
             {/* Actions */}
             <div className="flex items-center gap-1.5 sm:gap-2">
+              <LanguageSwitcher />
               {isPending ? (
                 <div
-                  aria-label="Loading account"
+                  aria-label={t("nav.loadingAccount")}
                   role="status"
                   className="size-10 animate-pulse rounded-full bg-forest/10"
                 />
@@ -185,7 +189,7 @@ export function Navbar() {
                   >
                     <Link href={dashboardHref(user.role)}>
                       <LayoutGrid aria-hidden className="size-4" />
-                      Dashboard
+                      {t("nav.dashboard")}
                     </Link>
                   </Button>
                   <UserMenu user={user} />
@@ -201,10 +205,10 @@ export function Navbar() {
                     )}
                     asChild
                   >
-                    <Link href="/login">Sign In</Link>
+                    <Link href="/login">{t("nav.signIn")}</Link>
                   </Button>
                   <Button className={cn(btn.md, btn.primary)} asChild>
-                    <Link href="/register">Get Started</Link>
+                    <Link href="/register">{t("nav.getStarted")}</Link>
                   </Button>
                 </>
               )}
@@ -215,7 +219,7 @@ export function Navbar() {
                   render={
                     <Button
                       variant="ghost"
-                      aria-label="Open menu"
+                      aria-label={t("nav.openMenu")}
                       className="size-10 rounded-xl border border-white/60 bg-white/40 p-0 text-forest hover:bg-forest/10 md:hidden"
                     >
                       <Menu className="size-5" />
@@ -227,7 +231,7 @@ export function Navbar() {
                   className="w-[min(86vw,22rem)] gap-0 border-line bg-ivory p-0"
                 >
                   <SheetHeader className="border-b border-line p-5">
-                    <SheetTitle className="sr-only">Menu</SheetTitle>
+                    <SheetTitle className="sr-only">{t("nav.menu")}</SheetTitle>
                     <Image
                       src={logo}
                       alt="HomeFix"
@@ -250,7 +254,7 @@ export function Navbar() {
                                 : "text-ink hover:bg-forest/10 hover:text-forest"
                             )}
                           >
-                            {label}
+                            {t(label)}
                           </Link>
                         </li>
                       )
@@ -267,12 +271,12 @@ export function Navbar() {
                         asChild
                       >
                         <Link href="/login" onClick={() => setOpen(false)}>
-                          Sign In
+                          {t("nav.signIn")}
                         </Link>
                       </Button>
                       <Button className={cn(btn.lg, btn.primary)} asChild>
                         <Link href="/register" onClick={() => setOpen(false)}>
-                          Get Started
+                          {t("nav.getStarted")}
                         </Link>
                       </Button>
                     </div>

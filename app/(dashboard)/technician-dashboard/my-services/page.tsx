@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { CirclePlus } from "lucide-react"
@@ -16,8 +17,11 @@ import {
 import { cn } from "@/lib/utils"
 import { ServicesList } from "@/components/Technician/services-list"
 import type { TechnicianService } from "@/lib/technician-data"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "My Services — HomeFix Technician" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "My Services — HomeFix Technician" })
+}
 
 const MyServices = async () => {
   let services: TechnicianService[]
@@ -51,7 +55,9 @@ const MyServices = async () => {
           >
             <Link href="/technician-dashboard/add-service">
               <CirclePlus aria-hidden className="size-4" />
-              Add service
+              <LocalizedText
+                text={"\n              Add service\n            "}
+              />
             </Link>
           </Button>
         }

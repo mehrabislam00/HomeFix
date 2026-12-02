@@ -1,4 +1,5 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -104,7 +105,8 @@ export function ServicesBrowser({
       />
 
       <p aria-live="polite" className="mt-6 text-sm font-medium text-ink-soft">
-        {results.length} {results.length === 1 ? "service" : "services"} found
+        {results.length} {results.length === 1 ? "service" : "services"}
+        <LocalizedText text={" found\n      "} />
       </p>
 
       {results.length > 0 ? (
@@ -128,11 +130,16 @@ export function ServicesBrowser({
             <SearchX aria-hidden className="size-7" strokeWidth={1.75} />
           </span>
           <h2 className="mt-5 font-[family-name:var(--font-manrope)] text-xl font-bold text-forest">
-            No services match your search
+            <LocalizedText
+              text={"\n            No services match your search\n          "}
+            />
           </h2>
           <p className="mt-2 max-w-sm text-sm text-ink-soft">
-            Try a different keyword or category, or clear your filters to see
-            every approved service.
+            <LocalizedText
+              text={
+                "\n            Try a different keyword or category, or clear your filters to see\n            every approved service.\n          "
+              }
+            />
           </p>
           <Button
             onClick={reset}
@@ -142,7 +149,7 @@ export function ServicesBrowser({
               "mt-6 bg-surface hover:bg-field"
             )}
           >
-            Clear filters
+            <LocalizedText text={"\n            Clear filters\n          "} />
           </Button>
         </div>
       )}

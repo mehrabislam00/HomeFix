@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils"
 import logo from "@/assets/Logo.png"
 import { signOut } from "@/lib/Action/auth-actions"
 import { dashboardConfig, type DashboardVariant } from "@/lib/dashboard-config"
+import { useLanguage } from "@/components/i18n/language-provider"
+import type { MessageKey } from "@/lib/i18n"
 
 export type DashboardUser = {
   name: string
@@ -28,6 +30,22 @@ export const isActive = (pathname: string, href: string, basePath: string) =>
 const linkBase =
   "group relative flex h-11 items-center gap-3 rounded-2xl px-2.5 text-sm font-medium transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage motion-reduce:transition-none"
 
+const dashboardLabels: Record<string, MessageKey> = {
+  "Customer Dashboard": "dashboard.customerDashboard",
+  "Technician Panel": "dashboard.technicianPanel",
+  "Admin Console": "dashboard.adminConsole",
+  Overview: "dashboard.overviewNav",
+  "My Services": "dashboard.myServices",
+  "Payment History": "dashboard.paymentHistory",
+  Profile: "dashboard.profile",
+  "Add Service": "dashboard.addService",
+  "Manage Requests": "dashboard.manageRequests",
+  "Manage Users": "dashboard.manageUsers",
+  "Service Approval": "dashboard.serviceApproval",
+  "All Bookings": "dashboard.allBookings",
+  Payments: "dashboard.payments",
+}
+
 export function SidebarContent({
   user,
   variant = "customer",
@@ -37,6 +55,7 @@ export function SidebarContent({
   variant?: DashboardVariant
   onNavigate?: () => void
 }) {
+  const { t } = useLanguage()
   const pathname = usePathname()
   const { label: dashboardLabel, basePath, nav } = dashboardConfig[variant]
 
@@ -46,7 +65,7 @@ export function SidebarContent({
       <Link
         href="/"
         onClick={onNavigate}
-        aria-label="HomeFix home"
+        aria-label={t("nav.homeLabel")}
         className="flex items-center gap-2 rounded-2xl px-2 pt-1 focus-visible:outline-2 focus-visible:outline-sage"
       >
         <Image
@@ -58,14 +77,14 @@ export function SidebarContent({
       </Link>
       <p className="mt-3 inline-flex w-fit items-center gap-2 rounded-full bg-forest/[0.07] px-3 py-1 text-[11px] font-semibold tracking-wide text-forest uppercase">
         <span aria-hidden className="size-1.5 rounded-full bg-sage" />
-        {dashboardLabel}
+        {t(dashboardLabels[dashboardLabel])}
       </p>
 
       {/* Navigation */}
       <p className="mt-7 px-3 text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
-        Menu
+        {t("dashboard.menu")}
       </p>
-      <nav aria-label="Dashboard" className="mt-2 flex flex-col gap-1">
+      <nav aria-label={t("nav.dashboard")} className="mt-2 flex flex-col gap-1">
         {nav.map(({ label, href, icon: Icon }) => {
           const active = isActive(pathname, href, basePath)
           return (
@@ -97,7 +116,7 @@ export function SidebarContent({
               >
                 <Icon aria-hidden strokeWidth={1.75} className="size-[17px]" />
               </span>
-              {label}
+              {t(dashboardLabels[label])}
             </Link>
           )
         })}
@@ -115,7 +134,7 @@ export function SidebarContent({
         <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-pale-sage/70 text-sage-deep transition-colors group-hover:bg-forest/10 group-hover:text-forest">
           <House aria-hidden strokeWidth={1.75} className="size-[17px]" />
         </span>
-        Back to site
+        {t("dashboard.backToSite")}
       </Link>
 
       {/* User */}
@@ -135,8 +154,8 @@ export function SidebarContent({
         <form action={signOut}>
           <button
             type="submit"
-            aria-label="Sign out"
-            title="Sign out"
+            aria-label={t("dashboard.signOut")}
+            title={t("dashboard.signOut")}
             className="flex size-9 shrink-0 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-status-rejected-bg hover:text-status-rejected-fg focus-visible:outline-2 focus-visible:outline-sage"
           >
             <LogOut aria-hidden className="size-4" />

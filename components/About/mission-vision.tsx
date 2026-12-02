@@ -1,6 +1,7 @@
 import { Eye, Target, type LucideIcon } from "lucide-react"
 
 import { BlurFade } from "@/components/magic/blur-fade"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 const items: { title: string; description: string; icon: LucideIcon }[] = [
   {
@@ -39,10 +40,10 @@ export function MissionVision() {
                   />
                 </span>
                 <h2 className="mt-5 font-[family-name:var(--font-manrope)] text-2xl font-extrabold tracking-tight text-forest">
-                  {title}
+                  <LocalizedText text={title} />
                 </h2>
                 <p className="mt-2 text-base leading-relaxed text-ink-soft">
-                  {description}
+                  <LocalizedText text={description} />
                 </p>
               </article>
             </BlurFade>

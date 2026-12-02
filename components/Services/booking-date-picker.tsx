@@ -1,4 +1,5 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 import { useState } from "react"
 import { format, startOfDay } from "date-fns"
@@ -11,6 +12,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 
 /**
  * Date field for booking. Past dates are disabled. Emits an ISO yyyy-MM-dd string
@@ -29,8 +32,14 @@ export function BookingDatePicker({
   onChange: (date: Date | undefined) => void
   error?: string
 }) {
+  const { locale, t } = useLanguage()
   const [open, setOpen] = useState(false)
   const today = startOfDay(new Date())
+  const localizedDate = (date: Date, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(
+      locale === "bn" ? "bn-BD" : "en-US",
+      options
+    ).format(date)
 
   return (
     <div>
@@ -40,8 +49,11 @@ export function BookingDatePicker({
           aria-invalid={error ? true : undefined}
           aria-label={
             value
-              ? `Preferred date: ${format(value, "PPPP")}`
-              : "Choose a preferred date"
+              ? t("services.preferredDate").replace(
+                  "{date}",
+                  localizedDate(value, { dateStyle: "full" })
+                )
+              : translateText(locale, "Choose a preferred date")
           }
           className={cn(
             "flex h-12 w-full items-center gap-3 rounded-xl border border-line-strong bg-surface px-3.5 text-left text-base shadow-[0_1px_2px_rgb(38_58_50/0.05)] transition outline-none",
@@ -56,7 +68,14 @@ export function BookingDatePicker({
               value ? "text-ink" : "text-ink-soft/60"
             )}
           >
-            {value ? format(value, "EEE, d MMM yyyy") : "Select a date"}
+            {value
+              ? localizedDate(value, {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })
+              : translateText(locale, "Select a date")}
           </span>
         </PopoverTrigger>
 
@@ -86,7 +105,7 @@ export function BookingDatePicker({
               }}
               className="rounded-lg px-2 py-1.5 text-ink-soft transition-colors hover:bg-forest/10 hover:text-forest focus-visible:outline-2 focus-visible:outline-sage"
             >
-              Clear
+              <LocalizedText text={"\r\n              Clear\r\n            "} />
             </button>
             <button
               type="button"
@@ -96,7 +115,7 @@ export function BookingDatePicker({
               }}
               className="rounded-lg px-2 py-1.5 text-forest transition-colors hover:bg-forest/10 focus-visible:outline-2 focus-visible:outline-sage"
             >
-              Today
+              <LocalizedText text={"\r\n              Today\r\n            "} />
             </button>
           </div>
         </PopoverContent>

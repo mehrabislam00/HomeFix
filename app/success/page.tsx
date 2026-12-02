@@ -7,8 +7,11 @@ import {
   getCustomerPayments,
 } from "@/lib/Action/payment-actions"
 import type { Booking, Payment } from "@/lib/dashboard-data"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "Payment status — HomeFix" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "Payment status — HomeFix" })
+}
 
 export default async function PaymentSuccess({
   searchParams,
@@ -57,13 +60,14 @@ export default async function PaymentSuccess({
       )
     }
   }
-  const state = confirmed || attemptStatus === "paid"
-    ? "success"
-    : attemptStatus === "failed"
-      ? "failed"
-      : attemptStatus === "expired"
-        ? "expired"
-        : "pending"
+  const state =
+    confirmed || attemptStatus === "paid"
+      ? "success"
+      : attemptStatus === "failed"
+        ? "failed"
+        : attemptStatus === "expired"
+          ? "expired"
+          : "pending"
 
   return (
     <PaymentResultCard

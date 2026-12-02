@@ -1,16 +1,19 @@
 import type { Metadata } from "next"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 import { Clock, ReceiptText, Wallet } from "lucide-react"
 
 import { getCustomerBookings } from "@/lib/Action/booking-actions"
 import { getCustomerPayments } from "@/lib/Action/payment-actions"
-import { formatBDT } from "@/lib/utils"
 import { PageHeader } from "@/components/Dashboard/page-header"
 import { StatCard } from "@/components/Dashboard/stat-card"
 import { PaymentsList } from "@/components/Dashboard/payments-list"
 import { ApiError } from "@/components/Dashboard/api-error"
 import type { Booking } from "@/lib/dashboard-data"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = { title: "Payment History — HomeFix" }
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({ title: "Payment History — HomeFix" })
+}
 
 const Payments = async () => {
   let payments: Awaited<ReturnType<typeof getCustomerPayments>>
@@ -48,7 +51,7 @@ const Payments = async () => {
       <div className="grid gap-4 md:grid-cols-3">
         <StatCard
           label="Total paid"
-          value={formatBDT(payments.statistics.totalRevenue)}
+          value={<LocalizedBDT amount={payments.statistics.totalRevenue} />}
           icon={Wallet}
           tone="green"
           delay={0.05}

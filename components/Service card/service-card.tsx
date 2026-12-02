@@ -1,23 +1,25 @@
-import Image, { type StaticImageData } from "next/image";
-import Link from "next/link";
-import { ArrowRight, Star } from "lucide-react";
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
+import Image, { type StaticImageData } from "next/image"
+import Link from "next/link"
+import { ArrowRight, Star } from "lucide-react"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { cn, formatBDT } from "@/lib/utils";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
 
 export type FeaturedService = {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  image: StaticImageData;
-  rating: number;
-  reviews: number;
-  price: number;
-  technician: string;
-  href: string;
-};
+  id: string
+  title: string
+  description: string
+  category: string
+  image: StaticImageData
+  rating: number
+  reviews: number
+  price: number
+  technician: string
+  href: string
+}
 
 const initials = (name: string) =>
   name
@@ -25,7 +27,7 @@ const initials = (name: string) =>
     .map((part) => part[0])
     .join("")
     .slice(0, 2)
-    .toUpperCase();
+    .toUpperCase()
 
 export function ServiceCard({
   title,
@@ -58,35 +60,47 @@ export function ServiceCard({
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
         />
         {/* legibility scrim */}
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-forest/25 to-transparent" />
+        <span
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-forest/25 to-transparent"
+        />
         <Badge
           variant="outline"
-          className="absolute left-3 top-3 h-7 rounded-full border-white/70 bg-white/75 px-3 text-xs font-semibold leading-none text-forest shadow-sm backdrop-blur-md"
+          className="absolute top-3 left-3 h-7 rounded-full border-white/70 bg-white/75 px-3 text-xs leading-none font-semibold text-forest shadow-sm backdrop-blur-md"
         >
-          {category}
+          <LocalizedText text={category} />
         </Badge>
       </div>
 
       {/* Body */}
-      <div className="flex flex-1 flex-col px-3 pb-2 pt-4 sm:px-4">
+      <div className="flex flex-1 flex-col px-3 pt-4 pb-2 sm:px-4">
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 text-sm leading-none text-ink-soft">
-            <Star className="size-4 fill-status-amber-fg text-status-amber-fg" aria-hidden />
-            <strong className="font-semibold text-ink">{rating.toFixed(1)}</strong>
+            <Star
+              className="size-4 fill-status-amber-fg text-status-amber-fg"
+              aria-hidden
+            />
+            <strong className="font-semibold text-ink">
+              {rating.toFixed(1)}
+            </strong>
             <span className="text-ink-muted">({reviews})</span>
           </span>
           <span className="leading-none">
             <strong className="font-[family-name:var(--font-manrope)] text-lg font-extrabold text-forest">
-              {formatBDT(price)}
+              <LocalizedBDT amount={price} />
             </strong>
-            <span className="ml-1 text-xs text-ink-muted">/visit</span>
+            <span className="ml-1 text-xs text-ink-muted">
+              <LocalizedText text={"/visit"} />
+            </span>
           </span>
         </div>
 
-        <h3 className="mt-3 font-[family-name:var(--font-manrope)] text-lg font-bold leading-tight tracking-tight text-forest">
+        <h3 className="mt-3 font-[family-name:var(--font-manrope)] text-lg leading-tight font-bold tracking-tight text-forest">
           {title}
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-ink-soft">{description}</p>
+        <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-ink-soft">
+          {description}
+        </p>
 
         {/* Footer pinned to the bottom so cards align */}
         <div className="mt-auto pt-5">
@@ -97,10 +111,14 @@ export function ServiceCard({
                   {initials(technician)}
                 </AvatarFallback>
               </Avatar>
-              <span className="truncate text-sm text-ink-soft">{technician}</span>
+              <span className="truncate text-sm text-ink-soft">
+                {technician}
+              </span>
             </span>
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest">
-              Details
+              <LocalizedText
+                text={"\r\n              Details\r\n              "}
+              />
               <ArrowRight
                 aria-hidden
                 className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
@@ -110,5 +128,5 @@ export function ServiceCard({
         </div>
       </div>
     </Link>
-  );
+  )
 }

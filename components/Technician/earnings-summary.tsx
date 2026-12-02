@@ -1,10 +1,12 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 import { format, parseISO } from "date-fns"
 import { Landmark, ReceiptText } from "lucide-react"
 import Link from "next/link"
 
 import { BlurFade } from "@/components/magic/blur-fade"
 import type { Earning, EarningsSummary } from "@/lib/technician-data"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import { btn } from "@/lib/button-styles"
 
 export function EarningsSummaryCard({
@@ -33,11 +35,16 @@ export function EarningsSummaryCard({
           </span>
           <div>
             <h2 className="font-[family-name:var(--font-manrope)] text-xl font-extrabold tracking-tight text-forest">
-              Customer payment activity
+              <LocalizedText
+                text={"\n              Customer payment activity\n            "}
+              />
             </h2>
             <p className="text-sm text-ink-soft">
-              {summary.paidBookings} verified{" "}
-              {summary.paidBookings === 1 ? "payment" : "payments"}
+              {summary.paidBookings}
+              <LocalizedText text={" verified"} />{" "}
+              <LocalizedText
+                text={summary.paidBookings === 1 ? "payment" : "payments"}
+              />
             </p>
           </div>
         </div>
@@ -50,7 +57,7 @@ export function EarningsSummaryCard({
             >
               <dt className="text-ink-soft">{label}</dt>
               <dd className="font-[family-name:var(--font-manrope)] text-base font-extrabold text-forest tabular-nums">
-                {formatBDT(value)}
+                <LocalizedBDT amount={value} />
               </dd>
             </div>
           ))}
@@ -59,7 +66,9 @@ export function EarningsSummaryCard({
         {recent.length > 0 && (
           <div className="mt-5 border-t border-forest/10 pt-4">
             <h3 className="mb-2 text-sm font-semibold text-forest">
-              Recent verified payments
+              <LocalizedText
+                text={"\n              Recent verified payments\n            "}
+              />
             </h3>
             <ul className="flex flex-col gap-1">
               {recent.slice(0, 3).map((e) => (
@@ -83,7 +92,7 @@ export function EarningsSummaryCard({
                     </p>
                   </div>
                   <strong className="text-sm font-extrabold text-status-success-fg tabular-nums">
-                    {formatBDT(e.amount)}
+                    <LocalizedBDT amount={e.amount} />
                   </strong>
                 </li>
               ))}
@@ -94,7 +103,7 @@ export function EarningsSummaryCard({
           href="/technician-dashboard/payments"
           className={cn(btn.md, btn.secondary, "mt-4 w-full")}
         >
-          View payment history
+          <LocalizedText text={"\n          View payment history\n        "} />
         </Link>
       </section>
     </BlurFade>

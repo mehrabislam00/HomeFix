@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
 export function EmptyState({
   icon: Icon,
@@ -21,10 +22,10 @@ export function EmptyState({
         <Icon aria-hidden strokeWidth={1.75} className="size-7" />
       </span>
       <h2 className="relative mt-5 font-[family-name:var(--font-manrope)] text-lg font-bold text-forest">
-        {title}
+        <LocalizedText text={title} />
       </h2>
       <p className="relative mt-1.5 max-w-sm text-sm text-ink-soft">
-        {description}
+        <LocalizedText text={description} />
       </p>
       {action && <div className="relative mt-6">{action}</div>}
     </div>

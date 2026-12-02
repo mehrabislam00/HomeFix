@@ -2,10 +2,13 @@ import { AdminLoginForm } from "@/components/auth/admin-login-form"
 import { AuthShell } from "@/components/auth/auth-shell"
 import type { Metadata } from "next"
 import { authCompletionPath, safeReturnTo } from "@/lib/route-access"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = {
-  title: "Admin Login — HomeFix",
-  robots: { index: false, follow: false },
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({
+    title: "Admin Login — HomeFix",
+    robots: { index: false, follow: false },
+  })
 }
 
 const AdminLogin = async ({
@@ -19,8 +22,8 @@ const AdminLogin = async ({
   return (
     <AuthShell
       variant="admin"
-      title="Administrator sign in"
-      description="Authorized HomeFix administrators only."
+      title="auth.adminSignIn"
+      description="auth.adminDescription"
     >
       <AdminLoginForm redirectTo={authCompletionPath(next)} />
     </AuthShell>

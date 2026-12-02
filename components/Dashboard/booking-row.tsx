@@ -1,4 +1,6 @@
 "use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 
 import { useState } from "react"
 import Image from "next/image"
@@ -29,7 +31,7 @@ import { PayNowButton } from "@/components/Dashboard/pay-now-button"
 import type { Booking } from "@/lib/dashboard-data"
 import { btn } from "@/lib/button-styles"
 import { NOTIFICATIONS_UPDATED_EVENT } from "@/lib/notification-types"
-import { cn, formatBDT } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import { BookingStatusBadge, PaymentStatusBadge } from "./status-badge"
 
 /** One booking. `compact` is the dashboard-overview variant (status only, no actions). */
@@ -143,16 +145,20 @@ export function BookingRow({
         ) : (
           <>
             <p className="mt-1.5 text-sm text-ink-soft">
-              Technician:{" "}
+              <LocalizedText text={"\n              Technician:"} />{" "}
               <strong className="font-semibold text-ink">{technician}</strong>
             </p>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-soft">
               <CalendarDays aria-hidden className="size-3.5" />
               {when} ·{" "}
               <strong className="font-semibold text-ink">
-                {formatBDT(amount)}
+                <LocalizedBDT amount={amount} />
               </strong>{" "}
-              {finalAmount ? "final" : "est."}
+              {finalAmount ? (
+                <LocalizedText text="final" />
+              ) : (
+                <LocalizedText text="est." />
+              )}
             </p>
           </>
         )}
@@ -176,7 +182,9 @@ export function BookingRow({
                 aria-label={`View ${serviceTitle}`}
               >
                 <Eye aria-hidden className="size-4" />
-                <span className="hidden sm:inline">Details</span>
+                <span className="hidden sm:inline">
+                  <LocalizedText text={"Details"} />
+                </span>
               </Link>
             </Button>
           )}
@@ -191,7 +199,9 @@ export function BookingRow({
               )}
             >
               <X aria-hidden className="size-4" />
-              Cancel Request
+              <LocalizedText
+                text={"\n              Cancel Request\n            "}
+              />
             </Button>
           )}
           {onCancelRequest && needsTechnicianContact && (
@@ -204,8 +214,12 @@ export function BookingRow({
               )}
             >
               <Phone aria-hidden className="size-4" />
-              <span className="hidden sm:inline">Request Cancellation</span>
-              <span className="sm:hidden">Contact</span>
+              <span className="hidden sm:inline">
+                <LocalizedText text={"Request Cancellation"} />
+              </span>
+              <span className="sm:hidden">
+                <LocalizedText text={"Contact"} />
+              </span>
             </Button>
           )}
         </div>
@@ -220,11 +234,20 @@ export function BookingRow({
           <DialogContent className="glass-card w-[calc(100%-2rem)] max-w-md rounded-[1.75rem] border border-white/70 bg-ivory/90 p-5 shadow-[0_28px_60px_-22px_rgb(38_58_50/0.5)] backdrop-blur-2xl sm:p-7">
             <DialogHeader className="pr-7">
               <DialogTitle className="font-[family-name:var(--font-manrope)] text-xl font-bold text-forest">
-                Cancel this service request?
+                <LocalizedText
+                  text={
+                    "\n                Cancel this service request?\n              "
+                  }
+                />
               </DialogTitle>
               <DialogDescription className="text-sm leading-6 text-ink-soft">
-                Your request for {serviceTitle} will be marked as cancelled. You
-                can book this service again later if you change your mind.
+                <LocalizedText text={"\n                Your request for "} />
+                {serviceTitle}
+                <LocalizedText
+                  text={
+                    " will be marked as cancelled. You\n                can book this service again later if you change your mind.\n              "
+                  }
+                />
               </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
@@ -234,7 +257,9 @@ export function BookingRow({
                 onClick={() => setConfirmOpen(false)}
                 className={cn(btn.md, btn.outline)}
               >
-                Keep Request
+                <LocalizedText
+                  text={"\n                Keep Request\n              "}
+                />
               </Button>
               <Button
                 type="button"
@@ -250,7 +275,9 @@ export function BookingRow({
                 ) : (
                   <X aria-hidden className="size-4" />
                 )}
-                {cancelling ? "Cancelling..." : "Cancel Request"}
+                <LocalizedText
+                  text={cancelling ? "Cancelling..." : "Cancel Request"}
+                />
               </Button>
             </div>
           </DialogContent>
@@ -264,18 +291,27 @@ export function BookingRow({
                 <TriangleAlert aria-hidden className="size-5" />
               </span>
               <DialogTitle className="font-[family-name:var(--font-manrope)] text-xl font-bold text-forest">
-                Contact your technician
+                <LocalizedText
+                  text={
+                    "\n                Contact your technician\n              "
+                  }
+                />
               </DialogTitle>
               <DialogDescription className="text-sm leading-6 text-ink-soft">
-                Your service request has already been approved by the
-                technician. To cancel this service, please contact the assigned
-                technician directly and request cancellation.
+                <LocalizedText
+                  text={
+                    "\n                Your service request has already been approved by the\n                technician. To cancel this service, please contact the assigned\n                technician directly and request cancellation.\n              "
+                  }
+                />
               </DialogDescription>
             </DialogHeader>
 
             <p className="rounded-2xl border border-forest/10 bg-white/60 px-4 py-3 text-sm leading-6 text-ink">
-              Please call the technician using the contact number below and
-              inform them that you no longer wish to continue with this service.
+              <LocalizedText
+                text={
+                  "\n              Please call the technician using the contact number below and\n              inform them that you no longer wish to continue with this service.\n            "
+                }
+              />
             </p>
 
             <div className="flex items-center gap-3 rounded-2xl border border-white/80 bg-white/70 p-3.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.9)]">
@@ -294,7 +330,11 @@ export function BookingRow({
               </Avatar>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium text-ink-soft">
-                  Assigned technician
+                  <LocalizedText
+                    text={
+                      "\n                  Assigned technician\n                "
+                    }
+                  />
                 </p>
                 <p className="truncate font-[family-name:var(--font-manrope)] text-base font-bold text-forest">
                   {technician}
@@ -311,13 +351,19 @@ export function BookingRow({
                 onClick={() => setContactOpen(false)}
                 className={cn(btn.md, btn.outline)}
               >
-                Close
+                <LocalizedText
+                  text={"\n                Close\n              "}
+                />
               </Button>
               {technicianPhoneHref && (
                 <Button asChild className={cn(btn.md, btn.primary)}>
                   <a href={technicianPhoneHref}>
                     <Phone aria-hidden className="size-4" />
-                    Call Technician
+                    <LocalizedText
+                      text={
+                        "\n                    Call Technician\n                  "
+                      }
+                    />
                   </a>
                 </Button>
               )}

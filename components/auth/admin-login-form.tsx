@@ -1,14 +1,19 @@
-"use client";
+"use client"
+import { LocalizedText } from "@/components/i18n/localized-text"
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
-import { Lock, Mail, ShieldCheck } from "lucide-react";
+import { useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
+import { Lock, Mail, ShieldCheck } from "lucide-react"
 
-import { AuthError, AuthSubmit } from "@/components/auth/auth-submit";
-import { FormField } from "@/components/auth/form-field";
-import { type AuthResult, type LoginValues } from "@/lib/auth-types";
-import { authClient } from "@/lib/auth-client";
-import { email as validateEmail, password as validatePassword, type FieldErrors } from "@/lib/validation";
+import { AuthError, AuthSubmit } from "@/components/auth/auth-submit"
+import { FormField } from "@/components/auth/form-field"
+import { type AuthResult, type LoginValues } from "@/lib/auth-types"
+import { authClient } from "@/lib/auth-client"
+import {
+  email as validateEmail,
+  password as validatePassword,
+  type FieldErrors,
+} from "@/lib/validation"
 
 /**
  * Without `onSubmit`, signs in with Better Auth and then confirms the account
@@ -19,27 +24,29 @@ async function signInAsAdmin(values: LoginValues): Promise<AuthResult> {
   const { error } = await authClient.signIn.email({
     email: values.email,
     password: values.password,
-  });
-  if (error) return { ok: false, error: error.message || "Unable to sign in." };
+  })
+  if (error) return { ok: false, error: error.message || "Unable to sign in." }
 
   try {
     const { data: session, error: sessionError } = await authClient.getSession({
       query: { disableCookieCache: true },
-    });
+    })
     if (sessionError) {
-      throw new Error(sessionError.message || "Unable to verify administrator access.")
+      throw new Error(
+        sessionError.message || "Unable to verify administrator access."
+      )
     }
 
     if (session?.user.role === "admin") return { ok: true }
 
-    await authClient.signOut();
+    await authClient.signOut()
     return {
       ok: false,
       error: "This account doesn't have administrator access.",
-    };
+    }
   } catch (error) {
     try {
-      await authClient.signOut();
+      await authClient.signOut()
     } catch (signOutError) {
       console.error("Unable to clear an unverified admin login.", signOutError)
     }
@@ -57,37 +64,43 @@ export function AdminLoginForm({
   onSubmit,
   redirectTo = "/auth/complete",
 }: {
-  onSubmit?: (values: LoginValues) => Promise<AuthResult>;
-  redirectTo?: string;
+  onSubmit?: (values: LoginValues) => Promise<AuthResult>
+  redirectTo?: string
 }) {
-  const router = useRouter();
-  const [errors, setErrors] = useState<FieldErrors<keyof LoginValues>>({});
-  const [formError, setFormError] = useState("");
-  const [pending, setPending] = useState(false);
+  const router = useRouter()
+  const [errors, setErrors] = useState<FieldErrors<keyof LoginValues>>({})
+  const [formError, setFormError] = useState("")
+  const [pending, setPending] = useState(false)
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
     const values: LoginValues = {
       email: String(data.get("email") ?? ""),
       password: String(data.get("password") ?? ""),
-    };
-    const next = { email: validateEmail(values.email), password: validatePassword(values.password) };
-    setErrors(next);
-    setFormError("");
-    if (next.email || next.password) return;
-
-    setPending(true);
-    let result: AuthResult;
-    try {
-      result = onSubmit ? await onSubmit(values) : await signInAsAdmin(values);
-    } catch (error) {
-      result = { ok: false, error: error instanceof Error ? error.message : "Unable to sign in." };
-    } finally {
-      setPending(false);
     }
-    if (result.ok) router.push(redirectTo);
-    else setFormError(result.error);
+    const next = {
+      email: validateEmail(values.email),
+      password: validatePassword(values.password),
+    }
+    setErrors(next)
+    setFormError("")
+    if (next.email || next.password) return
+
+    setPending(true)
+    let result: AuthResult
+    try {
+      result = onSubmit ? await onSubmit(values) : await signInAsAdmin(values)
+    } catch (error) {
+      result = {
+        ok: false,
+        error: error instanceof Error ? error.message : "Unable to sign in.",
+      }
+    } finally {
+      setPending(false)
+    }
+    if (result.ok) router.push(redirectTo)
+    else setFormError(result.error)
   }
 
   return (
@@ -98,8 +111,12 @@ export function AdminLoginForm({
           <ShieldCheck aria-hidden className="size-6" strokeWidth={1.75} />
         </span>
         <div className="leading-tight">
-          <p className="font-[family-name:var(--font-manrope)] text-base font-bold text-forest">Secure sign-in</p>
-          <p className="mt-1 text-xs text-ink-soft">Use your administrator credentials</p>
+          <p className="font-[family-name:var(--font-manrope)] text-base font-bold text-forest">
+            <LocalizedText text={"Secure sign-in"} />
+          </p>
+          <p className="mt-1 text-xs text-ink-soft">
+            <LocalizedText text={"Use your administrator credentials"} />
+          </p>
         </div>
       </div>
       <AuthError message={formError} />
@@ -121,11 +138,17 @@ export function AdminLoginForm({
         placeholder="Enter your password"
         error={errors.password}
       />
-      <AuthSubmit pending={pending}>Sign in to console</AuthSubmit>
+      <AuthSubmit pending={pending}>
+        <LocalizedText text={"Sign in to console"} />
+      </AuthSubmit>
       <p className="flex items-start justify-center gap-2 rounded-xl bg-pale-sage px-3.5 py-3 text-xs leading-relaxed text-ink-soft ring-1 ring-forest/5">
         <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0 text-forest" />
-        Restricted area. Access is limited to authorized administrators and is verified on the server.
+        <LocalizedText
+          text={
+            "\r\n        Restricted area. Access is limited to authorized administrators and is verified on the server.\r\n      "
+          }
+        />
       </p>
     </form>
-  );
+  )
 }

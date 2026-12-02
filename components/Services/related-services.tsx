@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/i18n/localized-text"
 import { BlurFade } from "@/components/magic/blur-fade"
 import {
   ServiceCard,
@@ -19,7 +20,7 @@ export function RelatedServices({
           id="related-heading"
           className="font-[family-name:var(--font-manrope)] text-2xl font-extrabold tracking-tight text-forest sm:text-3xl"
         >
-          Related services
+          <LocalizedText text={"\n          Related services\n        "} />
         </h2>
       </BlurFade>
       {error ? (

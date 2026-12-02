@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/select"
 import { serviceCategories } from "@/lib/services-data"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/components/i18n/language-provider"
+import { translateText } from "@/lib/i18n"
 
 export type SortKey = "top-rated" | "price-asc" | "price-desc" | "most-reviewed"
 
@@ -36,6 +38,12 @@ export function ServicesFilters({
   category: string
   onCategoryChange: (slug: string) => void
 }) {
+  const { locale, t } = useLanguage()
+  const localizedSortOptions = sortOptions.map((option) => ({
+    ...option,
+    label: translateText(locale, option.label),
+  }))
+
   return (
     <div>
       {/* Search + sort on a frosted bar */}
@@ -49,8 +57,8 @@ export function ServicesFilters({
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            aria-label="Search services"
-            placeholder="Search services…"
+            aria-label={t("services.sort")}
+            placeholder={t("dashboard.searchPlaceholder")}
             className="h-12 w-full rounded-2xl border border-transparent bg-surface pr-4 pl-11 text-base text-ink transition outline-none placeholder:text-ink-soft/60 focus-visible:border-sage focus-visible:ring-4 focus-visible:ring-sage/20"
           />
         </div>
@@ -63,16 +71,16 @@ export function ServicesFilters({
           <Select
             value={sort}
             onValueChange={(v) => onSortChange(v as SortKey)}
-            items={sortOptions}
+            items={localizedSortOptions}
           >
             <SelectTrigger
-              aria-label="Sort services"
+              aria-label={t("dashboard.searchServices")}
               className="h-12 w-full rounded-2xl border-line-strong bg-surface px-4 text-sm font-medium text-ink shadow-[0_1px_2px_rgb(38_58_50/0.06)] hover:bg-field sm:w-[200px]"
             >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {sortOptions.map(({ value, label }) => (
+              {localizedSortOptions.map(({ value, label }) => (
                 <SelectItem key={value} value={value}>
                   {label}
                 </SelectItem>
@@ -85,7 +93,7 @@ export function ServicesFilters({
       {/* Category chips — scroll sideways on small screens */}
       <div
         role="group"
-        aria-label="Filter by category"
+        aria-label={t("services.filterByCategory")}
         className="-mx-6 mt-5 flex [scrollbar-width:none] gap-2 overflow-x-auto px-6 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {serviceCategories.map(({ slug, label }) => {
@@ -106,7 +114,7 @@ export function ServicesFilters({
                   : "border-line-strong bg-surface text-forest hover:border-sage hover:bg-pale-sage"
               )}
             >
-              {label}
+              {translateText(locale, label)}
             </button>
           )
         })}

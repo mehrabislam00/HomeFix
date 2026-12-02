@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { LocalizedBDT } from "@/components/i18n/localized-bdt"
 import { ReceiptText, Wallet } from "lucide-react"
 
 import { ApiError } from "@/components/Dashboard/api-error"
@@ -6,10 +7,12 @@ import { PageHeader } from "@/components/Dashboard/page-header"
 import { PaymentsList } from "@/components/Dashboard/payments-list"
 import { StatCard } from "@/components/Dashboard/stat-card"
 import { getTechnicianPayments } from "@/lib/Action/payment-actions"
-import { formatBDT } from "@/lib/utils"
+import { localizedMetadata } from "@/lib/localized-metadata"
 
-export const metadata: Metadata = {
-  title: "Payment History — HomeFix Technician",
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({
+    title: "Payment History — HomeFix Technician",
+  })
 }
 
 export default async function TechnicianPaymentsPage() {
@@ -38,7 +41,7 @@ export default async function TechnicianPaymentsPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <StatCard
           label="Customer payments to HomeFix"
-          value={formatBDT(result.statistics.totalRevenue)}
+          value={<LocalizedBDT amount={result.statistics.totalRevenue} />}
           icon={Wallet}
           tone="green"
           delay={0.05}
