@@ -35,6 +35,24 @@ function GoogleIcon({ className }: { className?: string }) {
   )
 }
 
+function errorMessage(error: unknown, fallback: string) {
+  if (error instanceof Error && error.message) return error.message
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string" &&
+    error.message
+  ) {
+    return error.message
+  }
+  return fallback
+}
+
+function isRetryableSignInError(status: number | undefined) {
+  return status === 0 || status === 408 || (status !== undefined && status >= 500)
+}
+
 /**
  * "Continue with Google" + "OR" divider, shared by Sign In and Create Account.
  *
@@ -76,27 +94,45 @@ export function GoogleAuth({
         return
       }
 
-      const { data, error } = await authClient.signIn.social({
-        provider: "google",
-        callbackURL: redirectTo,
-        ...(role ? { additionalData: { role } } : {}),
-        disableRedirect: true,
-      })
+      const requestSocialSignIn = () =>
+        authClient.signIn.social({
+          provider: "google",
+          callbackURL: redirectTo,
+          ...(role ? { additionalData: { role } } : {}),
+          disableRedirect: true,
+        })
+      let result = await requestSocialSignIn()
+      if (result.error && isRetryableSignInError(result.error.status)) {
+        console.warn(
+          "Retrying Google sign-in after a temporary authentication error.",
+          { status: result.error.status }
+        )
+        await new Promise((resolve) => setTimeout(resolve, 300))
+        result = await requestSocialSignIn()
+      }
+
+      const { data, error } = result
 
       if (error) {
+        console.error("Google sign-in request failed.", {
+          message: error.message,
+          status: error.status,
+          statusText: error.statusText,
+        })
         setError(error.message || "Unable to continue with Google.")
       } else if (data?.url) {
         window.location.assign(data.url)
         redirecting = true
       } else {
+        console.error("Google sign-in did not return an authorization URL.")
         setError("Google sign-in did not return an authorization URL.")
       }
     } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Unable to continue with Google."
-      )
+      console.error("Unable to start Google sign-in.", {
+        name: error instanceof Error ? error.name : undefined,
+        message: errorMessage(error, ""),
+      })
+      setError(errorMessage(error, "Unable to continue with Google."))
     } finally {
       if (!redirecting) setPending(false)
     }
