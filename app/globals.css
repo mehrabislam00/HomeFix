@@ -207,6 +207,7 @@ html[lang="bn"] body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  -webkit-text-fill-color: transparent;
   animation: shiny-sweep 4.5s ease-in-out infinite;
 }
 

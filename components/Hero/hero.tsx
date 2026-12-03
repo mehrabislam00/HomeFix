@@ -29,8 +29,8 @@ export function Hero() {
           </Badge>
         </BlurFade>
 
-        <BlurFade delay={0.08} blur={8} className="mt-6">
-          <h1 className="font-[family-name:var(--font-manrope)] text-5xl leading-[1.04] font-extrabold tracking-tight text-forest sm:text-6xl xl:text-[4.25rem]">
+        <BlurFade delay={0.08} blur={8} className="mt-6 w-full min-w-0">
+          <h1 className="max-w-full text-balance font-[family-name:var(--font-manrope)] text-[clamp(2.5rem,12vw,3rem)] leading-[1.04] font-extrabold tracking-tight text-forest sm:text-6xl xl:text-[4.25rem]">
             {t("home.heroTitle")}
             <br />
             <span className="shiny-text">
