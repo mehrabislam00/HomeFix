@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 
 import { dashboardPathForRole } from "@/lib/route-access"
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
@@ -13,6 +13,7 @@ export async function proxy(request: NextRequest) {
   if (!isGuestOnlyRoute) return NextResponse.next()
 
   try {
+    const auth = await getAuth()
     const session = await auth.api.getSession({
       headers: request.headers,
       query: { disableCookieCache: true },

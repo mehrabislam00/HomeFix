@@ -10,7 +10,7 @@ import {
 import { cache } from "react"
 import { headers } from "next/headers"
 
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 
 const SESSION_RETRY_DELAY_MS = 200
 
@@ -33,11 +33,13 @@ function isTransientMongoError(error: unknown): boolean {
 
 export const getServerAuthSession = cache(async () => {
   const requestHeaders = await headers()
-  const readSession = () =>
-    auth.api.getSession({
+  const readSession = async () => {
+    const auth = await getAuth()
+    return auth.api.getSession({
       headers: requestHeaders,
       query: { disableCookieCache: true },
     })
+  }
 
   try {
     return await readSession()

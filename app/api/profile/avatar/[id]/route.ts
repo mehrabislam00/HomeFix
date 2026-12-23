@@ -2,7 +2,7 @@ import { Readable } from "node:stream"
 import { ObjectId } from "mongodb"
 import { headers } from "next/headers"
 
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 import { profileAvatarBucket } from "@/lib/profile-avatar-storage"
 
 export const runtime = "nodejs"
@@ -11,6 +11,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await getAuth()
   const session = await auth.api.getSession({ headers: await headers() })
   if (
     !session ||

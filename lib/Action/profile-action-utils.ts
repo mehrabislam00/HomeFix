@@ -1,7 +1,7 @@
 import { revalidatePath, unstable_cache, updateTag } from "next/cache"
 import { headers } from "next/headers"
 
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 import { profileCacheTag } from "@/lib/cache-tags"
 import { backendApiBaseUrl } from "@/lib/server-api-config"
 import { getServerAuthSession } from "@/lib/server-auth-session"
@@ -238,6 +238,7 @@ export async function saveProfile(
     originalImage = access.session.user.image ?? null
     if (photo) uploadedAvatar = await storeProfileAvatar(userId, photo)
 
+    const auth = await getAuth()
     await auth.api.updateUser({
       headers: requestHeaders,
       body: {
@@ -273,7 +274,7 @@ export async function saveProfile(
   } catch (error) {
     if (authUserUpdated && requestHeaders) {
       try {
-        await auth.api.updateUser({
+        await (await getAuth()).api.updateUser({
           headers: requestHeaders,
           body: {
             name: originalName,

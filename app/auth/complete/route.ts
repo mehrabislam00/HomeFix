@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 import { exchangeAndStoreAccessToken } from "@/lib/server-jwt"
 import {
   destinationForRole,
@@ -11,6 +11,7 @@ import {
 export async function GET(request: NextRequest) {
   const returnTo = safeReturnTo(request.nextUrl.searchParams.get("next"))
   try {
+    const auth = await getAuth()
     const [sessionResult, tokenResult] = await Promise.allSettled([
       auth.api.getSession({
         headers: request.headers,

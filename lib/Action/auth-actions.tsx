@@ -4,12 +4,13 @@ import { updateTag } from "next/cache"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 import { profileCacheTag } from "@/lib/cache-tags"
 import { clearAccessTokenCookie, revokeBackendSession } from "@/lib/server-jwt"
 
 export async function signOut() {
   const requestHeaders = await headers()
+  const auth = await getAuth()
   try {
     const session = await auth.api.getSession({
       headers: requestHeaders,

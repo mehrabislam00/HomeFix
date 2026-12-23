@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache"
 import { headers } from "next/headers"
 
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 import { profileCacheTag } from "@/lib/cache-tags"
 import {
   getCustomerProfile as loadCustomerProfile,
@@ -38,6 +38,7 @@ export async function updateTechnicianProfile(
 }
 
 export async function invalidateCurrentProfileCache(): Promise<void> {
+  const auth = await getAuth()
   const session = await auth.api.getSession({
     headers: await headers(),
     query: { disableCookieCache: true },

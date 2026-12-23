@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache"
 import { headers } from "next/headers"
 import { cache } from "react"
 
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 import { getServerAuthSession } from "@/lib/server-auth-session"
 import { authenticatedBackendFetch } from "@/lib/server-jwt"
 import {
@@ -414,6 +414,7 @@ export async function updateAdminProfile(
     const name = values.name.trim()
     if (!name) return { ok: false, error: "Full name is required." }
 
+    const auth = await getAuth()
     await auth.api.updateUser({
       headers: await headers(),
       body: {

@@ -4,7 +4,7 @@ import { Readable } from "node:stream"
 import { pipeline } from "node:stream/promises"
 import { GridFSBucket, ObjectId } from "mongodb"
 
-import { db } from "@/lib/auth"
+import { connectMongo, db } from "@/lib/auth"
 
 export const MAX_PROFILE_AVATAR_SIZE = 5 * 1024 * 1024
 
@@ -41,6 +41,7 @@ export async function storeProfileAvatar(userId: string, file: File) {
   }
 
   const extension = file.type === "image/png" ? "png" : "jpg"
+  await connectMongo()
   const upload = bucket.openUploadStream(`${userId}.${extension}`, {
     metadata: { userId, contentType: file.type },
   })
@@ -70,6 +71,7 @@ export async function deleteProfileAvatar(
   if (!match) return
 
   const id = new ObjectId(match[1])
+  await connectMongo()
   const existing = await bucket
     .find({ _id: id, "metadata.userId": userId })
     .next()

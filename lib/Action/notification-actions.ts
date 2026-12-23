@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers"
 
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 import { requestServiceBookingApi } from "@/lib/service-booking-api"
 import type {
   NotificationRole,
@@ -82,6 +82,7 @@ function notificationFrom(value: unknown): NotificationItem {
 }
 
 async function getNotificationPrincipal() {
+  const auth = await getAuth()
   const session = await auth.api.getSession({
     headers: await headers(),
     query: { disableCookieCache: true },

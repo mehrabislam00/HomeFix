@@ -269,6 +269,11 @@ The live frontend is hosted on **Vercel**. To deploy:
    access and matching API-signing secret.
 8. Deploy and verify authentication, API access, and payment flows.
 
+MongoDB clients and their connection-initialization promise are reused within
+each serverless instance. The client pool is capped at five connections per
+instance, so size Atlas connection limits for the maximum number of concurrent
+Vercel instances. Do not close the shared client after an individual request.
+
 For another Node.js host, use:
 
 ```bash
